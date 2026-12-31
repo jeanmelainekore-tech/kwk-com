@@ -6,7 +6,14 @@ var OFFRE = {
     825: { xof: 540000, mad: 9000 },
     320: { xof: 210000, mad: 3500 },
     500: { xof: 330000, mad: 5500 },
-    75: { xof: 50000, mad: 850 } /* page de site supplémentaire */
+    75: { xof: 50000, mad: 850 }, /* page de site supplémentaire */
+    /* clients déjà équipés */
+    460: { xof: 300000, mad: 5000 }, /* refonte de site */
+    185: { xof: 120000, mad: 2000 }, /* création de 3 réseaux */
+    535: { xof: 350000, mad: 5900 }, /* site neuf */
+    380: { xof: 250000, mad: 4200 }, /* boutique ajoutée */
+    610: { xof: 400000, mad: 6700 }, /* refonte de boutique */
+    490: { xof: 320000, mad: 5400 } /* refonte site et réseaux */
   },
   offres: [
     { id: "lancement", nom: "Lancement", prix: 825, unique: 1 },
