@@ -52,9 +52,6 @@
     }
   }
 
-  /* services : l’image suit la ligne survolée */
-  tous("#serv > li").forEach(function (x, i, t) { ["mouseenter", "focusin"].forEach(function (e) { x.addEventListener(e, function () { t.forEach(function (y) { y.classList.toggle("on", y === x); }); }); }); });
-
   /* composer sa demande : offres, prestations à la carte et options. Le prix de chaque ligne est celui de sa balise <data>. */
   var offre = function (id) { return OFFRE.offres.filter(function (o) { return o.id === id; })[0]; };
   var lignes = tous("#composer [data-l]");

@@ -12,7 +12,7 @@
   /* ── apparitions au défilement ── */
   if (!calme && "IntersectionObserver" in window) {
     racine.classList.add("anim");
-    var cibles = tous(".tt,.ca,.serv,.hist,.essai>*,.offres>.of,.mesure,.suitel,.duo>div,.fer>*,.fin2>*,.cat>div:first-child>*,.li,.det>li,.etapes>li,.pq>div,.cap,.chif>div,.atouts>div,.lois article,.comp>div,.quiz>form,.opts,details,.etude>div,.preuve>div,.duoe,.compare,.ong,.demo,.dv,.cd,.hero .w>h1,.hero .w>.lead,.hero .w>.bts");
+    var cibles = tous(".tt,.ca,.serv>li,.hist,.essai>*,.offres>.of,.mesure,.suitel,.duo>div,.fer>*,.fin2>*,.cat>div:first-child>*,.li,.det>li,.etapes>li,.pq>div,.cap,.chif>div,.atouts>div,.lois article,.comp>div,.quiz>form,.opts,details,.etude>div,.preuve>div,.duoe,.compare,.ong,.demo,.dv,.cd,.hero .w>h1,.hero .w>.lead,.hero .w>.bts");
     var oeil = new IntersectionObserver(function (l) {
       var n = 0;
       l.forEach(function (e) {
