@@ -36,7 +36,6 @@
     };
     var oeil = new IntersectionObserver(function (l) { l.forEach(function (e) { e.target.dataset.ok = e.isIntersecting ? "1" : ""; joue(e.target); }); }, { rootMargin: "80px" });
     films.forEach(function (v) { v.muted = true; v.addEventListener("playing", function () { v.classList.add("vu"); }); oeil.observe(v); });
-    $("pause") && ($("pause").hidden = false, $("pause").onclick = function () { arret = !arret; this.textContent = arret ? "Relancer" : "Mettre en pause"; films.forEach(joue); });
     /* ouverture : cinq images en fondu, 6 secondes chacune ; la suivante est chargée à l’avance */
     var ouv = $("alt") && $("alt").parentNode, vues5 = ouv ? tous("#alt .alt") : [], rang = -1;
     var charge = function (n) { var im = vues5[n] && vues5[n].firstElementChild; if (im && !im.src) im.src = im.dataset.src; return im; };
@@ -48,7 +47,6 @@
         rang = n; charge(n + 1);
         if (n < 0) avant.classList.remove("on");
         else { vues5[n].classList.add("on"); if (avant) setTimeout(function () { avant.classList.remove("on"); }, 1900); }
-        tous("#ens p").forEach(function (p, i) { p.classList.toggle("on", i === n + 1); });
         ouv.classList.toggle("jour", n >= 0 && vues5[n].classList.contains("jour"));
       }, 6000);
     }
@@ -67,13 +65,15 @@
     $("c-lancement").checked = !!c.l; $("c-" + (offre(c.m) ? c.m : "aucun")).checked = true;
     tous("[data-opt]").forEach(function (x) { x.checked = (c.o || []).indexOf(x.dataset.opt) >= 0; });
   }
+  /* prix cachés tant qu’on n’a pas touché « Nos prix » ; ils se recachent à chaque nouvelle visite */
+  var vus = false;
   function calcule(garder) {
     var c = choisi(), m = offre(c.m), l = [], noms = [];
-    if (c.l) { noms.push("Lancement"); l.push("Lancement : à partir de " + montant(offre("lancement").prix) + " HT, une fois"); }
-    if (m) { noms.push(m.nom); l.push(m.nom + " : à partir de " + montant(m.prix) + " HT par mois"); }
+    if (c.l) { noms.push("Lancement"); l.push("Lancement" + (vus ? " : à partir de " + montant(offre("lancement").prix) + " HT, une fois" : "")); }
+    if (m) { noms.push(m.nom); l.push(m.nom + (vus ? " : à partir de " + montant(m.prix) + " HT par mois" : "")); }
     if (c.o.length) l.push("À chiffrer : " + c.o.join(", "));
     $("t-nom").textContent = noms.length ? noms.join(" puis ") : c.o.length ? "Un projet à chiffrer" : "Choisissez une offre";
-    $("t-une").textContent = c.l ? montant(offre("lancement").prix) : "Rien"; $("t-mois").textContent = m ? montant(m.prix) : "Rien";
+    $("t-une").textContent = c.l ? (vus ? montant(offre("lancement").prix) : "Lancement") : "Rien"; $("t-mois").textContent = m ? (vus ? montant(m.prix) : m.nom) : "Rien";
     $("t-optl").hidden = !c.o.length; $("t-opt").textContent = c.o.length + (c.o.length > 1 ? " options" : " option");
     $("t-wa").href = lien("Bonjour KWK-COM, voici ma sélection.\n" + l.join("\n"));
     if (garder) { garde("compo", c); garde("choix", l.join("\n")); }
@@ -193,7 +193,7 @@
       $("q-sc").textContent = s; $("q-sc").parentNode.hidden = !fini; $("q-ja").style.width = (fini ? s : n / Z.length * 100) + "%";
       $("q-ti").textContent = !fini ? "Vos priorités apparaîtront ici" : !m.length ? "Vos bases sont solides" : s >= 60 ? "De bonnes bases, quelques fuites" : "Des clients vous échappent";
       $("q-pr").innerHTML = m.slice(0, 3).map(function (i) { return "<li>" + Z[i][2] + "</li>"; }).join("");
-      $("q-fo").textContent = !fini ? "" : m.length ? "Point de départ conseillé : " + f.nom + ", à partir de " + montant(f.prix) + (f.unique ? " HT, une seule fois." : " HT par mois.") : "Un audit complet vous dira où chercher la suite.";
+      $("q-fo").textContent = !fini ? "" : m.length ? "Point de départ conseillé : " + f.nom + (vus ? ", à partir de " + montant(f.prix) + (f.unique ? " HT, une seule fois." : " HT par mois.") : ".") : "Un audit complet vous dira où chercher la suite.";
       $("q-wa").hidden = !fini;
       $("q-wa").href = lien("Bonjour KWK-COM, je voudrais mon diagnostic gratuit.\nMon score : " + s + "/100" + (m.length ? "\nMes priorités : " + m.slice(0, 3).map(function (i) { return Z[i][2]; }).join(", ") : "") + "\nMon entreprise et mes pages : ");
     };
@@ -213,13 +213,22 @@
   }
   tous("[data-devise]").forEach(function (b) { b.onclick = function () { devise(b.dataset.devise); if (lit("choix")) calcule(true); remplirDevis(); }; });
 
+  tous("[data-prix]").forEach(function (b) { b.onclick = function () {
+    var y = b.getBoundingClientRect().top; vus = !vus;
+    document.body.classList.toggle("prix", vus);
+    tous("[data-prix]").forEach(function (x) { x.textContent = vus ? "Masquer les prix" : "Nos prix"; x.setAttribute("aria-expanded", vus); });
+    calcule(!!lit("choix")); if ($("quiz")) note(); remplirDevis();
+    scrollBy({ top: b.getBoundingClientRect().top - y, behavior: "instant" });
+  }; });
+  if (lit("choix")) calcule(true);
+
   /* devis */
   function remplirDevis() { var s = lit("choix"); if (!s) return; $("d-sell").hidden = false; $("d-sel").value = s; }
   if ($("devis")) {
     var texte = function () {
       var v = function (i) { return $(i).value.trim(); }, l = ["Bonjour KWK-COM, je souhaite un devis.", "Nom : " + v("d-nom")];
       if (v("d-ent")) l.push("Entreprise : " + v("d-ent")); l.push("Téléphone : " + v("d-tel")); if (v("d-ville")) l.push("Ville : " + v("d-ville"));
-      l.push("Besoin : " + v("d-bes"), "Budget : " + v("d-bud")); if (!$("d-sell").hidden && v("d-sel")) l.push(v("d-sel")); if (v("d-msg")) l.push("Message : " + v("d-msg"));
+      l.push("Besoin : " + v("d-bes"), vus ? "Budget : " + v("d-bud") : ""); l = l.filter(Boolean); if (!$("d-sell").hidden && v("d-sel")) l.push(v("d-sel")); if (v("d-msg")) l.push("Message : " + v("d-msg"));
       return l.join("\n");
     };
     var envoi = function (e) {
