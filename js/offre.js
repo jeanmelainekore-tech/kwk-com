@@ -1,7 +1,7 @@
 /* Toute l’offre KWK-COM est ici. Montants hors taxes.
    Chaque prix a un montant rond par devise. La clé (en euros) est celle des balises <data value="…"> de index.html. */
 var OFFRE = {
-  tel: "2250710387033", mail: "jeanmkore@gmail.com",
+  tel: "2250710387033", mail: "contact@kwk-com.com",
   prix: {
     825: { xof: 540000, mad: 9000 },
     275: { xof: 180000, mad: 3000 },
