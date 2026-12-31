@@ -261,3 +261,6 @@ blockquote{margin:32px 0 0;padding:0}
 .det{list-style:none;margin:0;padding:0}.det li{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:6px 28px;border-top:1px solid var(--trait);padding:24px 0;align-items:baseline}.det li:last-child{border-bottom:1px solid var(--trait)}
 .det h3{font-size:26px}.det p{font-size:17px;line-height:1.5}.det .pq2{color:var(--doux);margin-top:6px}.det b{font-weight:600}
 @media(max-width:560px){.det li{grid-template-columns:minmax(0,1fr)}}
+/* quatre offres côte à côte, deux par deux sur tablette */
+@media(min-width:1181px){.offres{grid-template-columns:repeat(4,minmax(0,1fr))}.of{padding-inline:clamp(18px,1.700vw,26px)}.of .px{font-size:clamp(34px,2.900vw,44px)}}
+@media(min-width:861px) and (max-width:1180px){.offres{grid-template-columns:repeat(2,minmax(0,1fr))}.of:nth-child(2n){border-right:0}.of:nth-child(n+3){border-top:1px solid var(--trait)}}
