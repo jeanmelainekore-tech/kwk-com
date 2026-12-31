@@ -1,7 +1,7 @@
 /* KWK-COM, couche lumière : verre, reflets, halos et mouvements.
    Posée après site.css. Elle n’enlève rien : sans elle, le site reste complet. */
 :root{
-  --iris:linear-gradient(90deg,#4C86F0,#8B6CF6 24%,#3FD0C9 50%,#E4C184 76%,#4C86F0);
+  --iris:linear-gradient(90deg,#1A35C4,#4C86F0 30%,#E4C184 62%,#1A35C4);
   --sortie:cubic-bezier(.23,1,.32,1);
 }
 
@@ -24,7 +24,7 @@
 }
 
 /* ───────── premier écran : lumière liquide derrière le titre ───────── */
-.ph1::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(58% 72% at 6% 100%,rgba(47,75,224,.36),transparent 64%),radial-gradient(38% 48% at 28% 0%,rgba(139,108,246,.16),transparent 70%);transition:opacity 1.8s ease-in-out}
+.ph1::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(58% 72% at 6% 100%,rgba(47,75,224,.36),transparent 64%),radial-gradient(38% 48% at 28% 0%,rgba(76,134,240,.14),transparent 70%);transition:opacity 1.8s ease-in-out}
 .ph1 .lueur{position:absolute;inset:0;z-index:1;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity 1.8s ease-in-out}
 .ph1 .lueur.vu{opacity:1}
 .ph1.gl::after,.ph1.jour::after,.ph1.jour .lueur{opacity:0}
@@ -37,7 +37,7 @@
 }
 
 /* ───────── fonds : une lumière par section, plus d’aplats ───────── */
-.lum{background-image:radial-gradient(52% 46% at 0% 0%,rgba(47,75,224,.2),transparent 70%),radial-gradient(40% 34% at 100% 52%,rgba(139,108,246,.09),transparent 72%)}
+.lum{background-image:radial-gradient(52% 46% at 0% 0%,rgba(47,75,224,.2),transparent 70%),radial-gradient(40% 34% at 100% 52%,rgba(228,193,132,.05),transparent 72%)}
 .hero{background-image:radial-gradient(56% 74% at 100% 0%,rgba(47,75,224,.26),transparent 70%)}
 .creme:not(#demos){background-image:radial-gradient(70% 52% at 100% 0%,#FDFAF3,transparent 66%),radial-gradient(52% 42% at 0% 100%,rgba(228,193,132,.2),transparent 70%)}
 .s-site,.tot,.res{background:radial-gradient(110% 80% at 15% 0%,#4563FF 0%,transparent 60%),linear-gradient(165deg,#1E3BD0,#12259A)}
@@ -45,7 +45,7 @@ footer{position:relative}
 footer::before{content:"";position:absolute;inset:-1px 0 auto;height:1px;background:var(--iris);opacity:.6}
 
 /* ───────── bandeaux d’appel : cobalt liquide ───────── */
-.cob.liq{position:relative;isolation:isolate;overflow:clip;background:radial-gradient(80% 120% at 88% 8%,#3D5BFF 0%,transparent 56%),radial-gradient(70% 110% at 8% 100%,#5B2FD6 0%,transparent 60%),linear-gradient(120deg,#1227A0,#1A35C4 45%,#0F1F86)}
+.cob.liq{position:relative;isolation:isolate;overflow:clip;background:radial-gradient(80% 120% at 88% 8%,#3D5BFF 0%,transparent 56%),radial-gradient(70% 110% at 8% 100%,#1E3BD0 0%,transparent 60%),linear-gradient(120deg,#1227A0,#1A35C4 45%,#0F1F86)}
 .liq canvas{position:absolute;inset:0;z-index:-2;width:100%;height:100%;opacity:0;transition:opacity 1.2s var(--sortie)}
 .liq canvas.vu{opacity:1}
 .liq::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(9,18,92,.5),rgba(9,18,92,.16) 55%,rgba(9,18,92,.3))}
@@ -63,7 +63,7 @@ footer::before{content:"";position:absolute;inset:-1px 0 auto;height:1px;backgro
 }
 /* grands chiffres : reflet chromé */
 @supports ((-webkit-background-clip:text) or (background-clip:text)){
-  .of .px,.k-c .chif dd,.projets .tx li b{background:linear-gradient(180deg,#FFFFFF 28%,#B4C2F7 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .of .px,.k-c .chif dd,.projets .tx li b{background:linear-gradient(180deg,#FFFFFF 28%,#A8C8F0 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 }
 
 /* ───────── téléphones et écrans : métal, verre, halo ───────── */

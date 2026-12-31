@@ -16,7 +16,7 @@
     if (!vue) return;
     vues.forEach(function (v) { v.hidden = v !== vue; });
     tous("[data-nav]").forEach(function (a) { a.dataset.nav === vue.id ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
-    var t = vue.querySelector("h1"); document.title = (vue.id === "accueil" || !t ? "" : t.textContent + " | ") + "KWK-COM agence digitale";
+    var t = vue.querySelector("h1"); document.title = vue.id === "accueil" || !t ? "KWK-COM, agence digitale au Maroc et en Côte d’Ivoire" : t.textContent + " | KWK-COM";
     if (cible === vue) window.scrollTo({ top: 0, behavior: "instant" }); else cible.scrollIntoView({ behavior: "instant" });
     entete();
     if (vue.id === "contact") remplirDevis();
@@ -36,8 +36,8 @@
     };
     var oeil = new IntersectionObserver(function (l) { l.forEach(function (e) { e.target.dataset.ok = e.isIntersecting ? "1" : ""; joue(e.target); }); }, { rootMargin: "80px" });
     films.forEach(function (v) { v.muted = true; v.addEventListener("playing", function () { v.classList.add("vu"); }); oeil.observe(v); });
-    /* ouverture : cinq images en fondu, 6 secondes chacune ; la suivante est chargée à l’avance */
-    var ouv = $("alt") && $("alt").parentNode, vues5 = ouv ? tous("#alt .alt") : [], rang = -1;
+    /* ouverture : trois images en fondu, 6 secondes chacune ; la suivante est chargée à l’avance */
+    var ouv = $("alt") && $("alt").parentNode, vues5 = ouv ? tous("#alt .alt:not(.base)") : [], rang = -1;
     var charge = function (n) { var im = vues5[n] && vues5[n].firstElementChild; if (im && !im.src) im.src = im.dataset.src; return im; };
     if (ouv) {
       charge(0);
@@ -47,7 +47,7 @@
         rang = n; charge(n + 1);
         if (n < 0) avant.classList.remove("on");
         else { vues5[n].classList.add("on"); if (avant) setTimeout(function () { avant.classList.remove("on"); }, 1900); }
-        ouv.classList.toggle("jour", n >= 0 && vues5[n].classList.contains("jour"));
+        ouv.classList.toggle("jour", (vues5[n] || document.querySelector("#alt .base")).classList.contains("jour"));
       }, 6000);
     }
   }
@@ -77,7 +77,7 @@
       var d = x.dataset.dans.split(" ").filter(function (k) { return k === "lancement" ? c.l : c.m === k; })[0], n = x.querySelector(".in");
       if (!n) { n = document.createElement("em"); n.className = "in"; x.appendChild(n); }
       if (d) nombre(x, 0);
-      x.classList.toggle("inc", !!d); x.querySelector("input").disabled = !!d; n.hidden = !d; n.textContent = d ? "Compris dans " + offre(d).nom : "";
+      x.classList.toggle("inc", !!d); x.querySelector("input").disabled = !!d; n.hidden = !d; n.innerHTML = d ? "Compris dans le <strong class=\"ff\">forfait " + offre(d).nom + "</strong>" : "";
     });
   }
   function calcule(garder) {
@@ -87,25 +87,25 @@
       var p = []; while (n--) p.push(prix);
       det.push({ nom: nom, p: p, mois: parMois, base: base }); [].push.apply(parMois ? mois : une, p);
     }
-    if (c.l) { noms.push("Lancement"); ajoute("Lancement", offre("lancement").prix, 1, false, true); }
-    if (m) { noms.push(m.nom); ajoute(m.nom, m.prix, m.prix ? 1 : 0, true, true); }
+    if (c.l) { noms.push("Lancement"); ajoute("Forfait Lancement", offre("lancement").prix, 1, false, true); }
+    if (m) { noms.push(m.nom); ajoute("Forfait " + m.nom, m.prix, m.prix ? 1 : 0, true, true); }
     var elite = m && !m.prix;
     lignes.forEach(function (x) { var n = c.p[x.id]; if (n) ajoute(x.dataset.l + (n > 1 ? " × " + n : ""), +x.querySelector("data").value, n, "mois" in x.dataset); });
     var l = det.map(function (d) { return d.nom + " : " + (!d.p.length ? "sur devis" : (d.base ? "à partir de " : "") + somme(d.p) + " HT" + (d.mois ? " par mois" : "")); });
     if (une.length > 1) l.push("Total à payer une fois : " + somme(une) + " HT");
-    if (mois.length > 1 || (elite && mois.length)) l.push("Total par mois : " + somme(mois) + " HT" + (elite ? ", plus Élite sur devis" : ""));
+    if (mois.length > 1 || (elite && mois.length)) l.push("Total par mois : " + somme(mois) + " HT" + (elite ? ", plus le forfait Élite sur devis" : ""));
     if (c.o.length) l.push("Sur devis : " + c.o.join(", "));
-    $("t-nom").textContent = noms.length ? noms.join(" puis ") : det.length ? "Votre sélection" : c.o.length ? "Un projet sur devis" : "Votre demande";
+    $("t-nom").textContent = noms.length ? "Forfait" + (noms.length > 1 ? "s " : " ") + noms.join(" et ") : det.length ? "Votre sélection" : c.o.length ? "Un projet sur devis" : "Votre demande";
     $("t-det").textContent = "";
     det.forEach(function (d) {
       var li = document.createElement("li"), b = document.createElement("b");
-      li.textContent = d.nom; b.textContent = d.p.length ? somme(d.p) + (d.mois ? " / mois" : "") : "Sur devis"; li.appendChild(b); $("t-det").appendChild(li);
+      li.textContent = d.nom; if (d.base) li.className = "ff"; b.textContent = d.p.length ? somme(d.p) + (d.mois ? " / mois" : "") : "Sur devis"; li.appendChild(b); $("t-det").appendChild(li);
     });
     document.querySelector(".tot .tn").hidden = l.length > 0; document.querySelector(".tot dl").hidden = !l.length;
     $("t-une").textContent = une.length ? somme(une) : "Rien"; $("t-mois").textContent = mois.length ? somme(mois) + (elite ? " + devis" : "") : elite ? "Sur devis" : "Rien";
     $("t-optl").hidden = !c.o.length; $("t-opt").textContent = c.o.length + (c.o.length > 1 ? " demandes" : " demande");
     $("t-bar").hidden = !det.length; $("t-bart").textContent = "";
-    [une.length && somme(une) + " une fois", mois.length && somme(mois) + " / mois", elite && "Élite sur devis"].filter(Boolean).forEach(function (t) { var x = document.createElement("span"); x.textContent = t; $("t-bart").appendChild(x); });
+    [une.length && somme(une) + " une fois", mois.length && somme(mois) + " / mois", elite && "Forfait Élite sur devis"].filter(Boolean).forEach(function (t) { var x = document.createElement("span"); x.textContent = t; $("t-bart").appendChild(x); });
     $("t-wa").href = lien(l.length ? "Bonjour KWK-COM, voici ma sélection.\n" + l.join("\n") : "Bonjour KWK-COM, je souhaite un devis.");
     if (garder) { garde("compo", c); garde("choix", l.join("\n")); }
   }
@@ -183,12 +183,12 @@
 
   /* démonstrations */
   var D = {
-    createur: { nom: "Yann Kobé", titre: "Votre marque, dans mes vidéos", img: "createur", c: "#2F4BE0", multi: 1, creneaux: ["Ce mois-ci", "Le mois prochain"], art: [["Vidéo dédiée", "60 secondes, publiée sur TikTok", 150000], ["Citation dans une vidéo", "15 secondes", 60000], ["Présence à un événement", "Une demi-journée à Abidjan", 200000]], intro: "Bonjour Yann, notre marque souhaite :", rep: "Merci ! Je vous envoie mes disponibilités et mes statistiques." },
-    couture: { nom: "Atelier Koffi", titre: "Le costume, à vos mesures", img: "couture", c: "#8A5A24", creneaux: ["Jeu. 17 h", "Sam. 10 h", "Lun. 9 h"], art: [["Costume deux pièces", "Trois semaines, deux essayages", 120000], ["Boubou de cérémonie", "Broderie au choix", 85000], ["Retouches", "Sous 48 heures", 5000]], intro: "Bonjour, je souhaite prendre mes mesures pour :", rep: "C’est noté. Apportez les chaussures que vous porterez." },
-    btp: { nom: "Lagune Construction", titre: "Bâtir, du plan aux clés", img: "btp", c: "#A84A12", sansPrix: 1, creneaux: ["Dans le mois", "Sous 3 mois", "Je me renseigne"], art: [["Maison individuelle", "Étude, gros œuvre, finitions", 0], ["Bureaux et commerces", "Construction ou extension", 0], ["Rénovation", "Diagnostic sur place", 0]], intro: "Bonjour, je souhaite un devis pour :", rep: "Merci. Un ingénieur vous appelle demain matin." },
-    bois: { nom: "Atelier Anfa", titre: "Le noyer, fait pour durer", img: "bois", c: "#85502A", sansPrix: 1, creneaux: ["Livraison Casablanca", "Livraison Rabat", "Retrait à l’atelier"], art: [["Fauteuil Anfa", "Noyer et cuir", 0], ["Table basse", "Dimensions au choix", 0], ["Bibliothèque", "Sur mesure", 0]], intro: "Bonjour, je souhaite un prix pour :", rep: "Avec plaisir. Pouvez-vous m’envoyer vos dimensions ?" },
+    createur: { nom: "Yann Kobé", titre: "Je parle de votre marque", img: "createur", c: "#2F4BE0", multi: 1, creneaux: ["Ce mois-ci", "Le mois prochain"], art: [["Vidéo dédiée", "60 secondes, publiée sur TikTok", 150000], ["Citation dans une vidéo", "15 secondes", 60000], ["Présence à un événement", "Une demi-journée à Abidjan", 200000]], intro: "Bonjour Yann, notre marque souhaite :", rep: "Merci ! Je vous envoie mes disponibilités et mes statistiques." },
+    couture: { nom: "Atelier Koffi", titre: "Costumes sur mesure à Abidjan", img: "couture", c: "#8A5A24", creneaux: ["Jeu. 17 h", "Sam. 10 h", "Lun. 9 h"], art: [["Costume deux pièces", "Trois semaines, deux essayages", 120000], ["Boubou de cérémonie", "Broderie au choix", 85000], ["Retouches", "Sous 48 heures", 5000]], intro: "Bonjour, je souhaite prendre mes mesures pour :", rep: "C’est noté. Apportez les chaussures que vous porterez." },
+    btp: { nom: "Lagune Construction", titre: "Maisons et bureaux", img: "chantier", c: "#A84A12", sansPrix: 1, creneaux: ["Dans le mois", "Sous 3 mois", "Je me renseigne"], art: [["Maison individuelle", "Étude, gros œuvre, finitions", 0], ["Bureaux et commerces", "Construction ou extension", 0], ["Rénovation", "Diagnostic sur place", 0]], intro: "Bonjour, je souhaite un devis pour :", rep: "Merci. Un ingénieur vous appelle demain matin." },
+    bois: { nom: "Atelier Anfa", titre: "Fauteuils et tables en noyer", img: "bois", c: "#85502A", sansPrix: 1, creneaux: ["Livraison Casablanca", "Livraison Rabat", "Retrait à l’atelier"], art: [["Fauteuil Anfa", "Noyer et cuir", 0], ["Table basse", "Dimensions au choix", 0], ["Bibliothèque", "Sur mesure", 0]], intro: "Bonjour, je souhaite un prix pour :", rep: "Avec plaisir. Pouvez-vous m’envoyer vos dimensions ?" },
     immo: { nom: "Résidences Lagune", titre: "Votre appartement à Cocody", img: "immo", c: "#1A35C4", sansPrix: 1, creneaux: ["Sam. 10 h", "Sam. 15 h", "Lun. 17 h"], art: [["Appartement 3 pièces", "Grand balcon, parking", 0], ["Appartement 4 pièces", "Vue jardin", 0], ["Duplex", "Terrasse, piscine commune", 0]], intro: "Bonjour, je souhaite visiter :", rep: "Avec plaisir. Votre visite est réservée, à très bientôt." },
-    salon: { nom: "Salon Adjoua", titre: "Vos tresses, sans l’attente", img: "salon", c: "#7A4B2A", creneaux: ["Jeu. 11 h", "Jeu. 15 h 30", "Sam. 9 h"], art: [["Tresses", "2 h 30", 15000], ["Soin capillaire", "45 minutes", 12000], ["Manucure", "40 minutes", 7000]], intro: "Bonjour, je souhaite réserver :", rep: "C’est noté. Nous vous rappelons la veille." }
+    salon: { nom: "Salon Adjoua", titre: "Vos tresses sans attendre", img: "salon", c: "#7A4B2A", creneaux: ["Jeu. 11 h", "Jeu. 15 h 30", "Sam. 9 h"], art: [["Tresses", "2 h 30", 15000], ["Soin capillaire", "45 minutes", 12000], ["Manucure", "40 minutes", 7000]], intro: "Bonjour, je souhaite réserver :", rep: "C’est noté. Nous vous rappelons la veille." }
   };
   var ouvre;
   if ($("ecran")) {
@@ -232,7 +232,7 @@
       $("q-sc").textContent = s; $("q-sc").parentNode.hidden = !fini; $("q-ja").style.width = (fini ? s : n / Z.length * 100) + "%";
       $("q-ti").textContent = !fini ? "Vos priorités apparaîtront ici" : !m.length ? "Vos bases sont solides" : s >= 60 ? "De bonnes bases, quelques fuites" : "Des clients vous échappent";
       $("q-pr").innerHTML = m.slice(0, 3).map(function (i) { return "<li>" + Z[i][2] + "</li>"; }).join("");
-      $("q-fo").textContent = !fini ? "" : m.length ? "Point de départ conseillé : " + f.nom + ", à partir de " + montant(f.prix) + (f.unique ? " HT, une seule fois." : " HT par mois.") : "Un audit complet vous dira où chercher la suite.";
+      $("q-fo").innerHTML = !fini ? "" : m.length ? "Point de départ conseillé : le <strong class=\"ff\">forfait " + f.nom + "</strong>, à partir de " + montant(f.prix) + (f.unique ? " HT, une seule fois." : " HT par mois.") : "Un audit complet vous dira où chercher la suite.";
       $("q-wa").hidden = !fini;
       $("q-wa").href = lien("Bonjour KWK-COM, je voudrais mon diagnostic gratuit.\nMon score : " + s + "/100" + (m.length ? "\nMes priorités : " + m.slice(0, 3).map(function (i) { return Z[i][2]; }).join(", ") : "") + "\nMon entreprise et mes pages : ");
     };
@@ -279,10 +279,4 @@
   if (vues.length) { addEventListener("hashchange", route); route(); }
 
   /* aperçu : garder la saisie si la page est republiée */
-  var h = null;
-  if (h && h.ready && $("devis")) {
-    var champs = ["d-nom", "d-ent", "d-tel", "d-ville", "d-bes", "d-bud", "d-msg"];
-    h.snapshot(function () { return { f: champs.map(function (i) { return $(i).value; }) }; });
-    h.ready(function (d) { if (d && d.f) champs.forEach(function (i, n) { if (d.f[n]) $(i).value = d.f[n]; }); });
-  }
 })();
