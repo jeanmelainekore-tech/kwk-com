@@ -4,13 +4,13 @@ var OFFRE = {
   tel: "2250710387033", mail: "contact@kwk-com.com",
   prix: {
     825: { xof: 540000, mad: 9000 },
-    275: { xof: 180000, mad: 3000 },
+    320: { xof: 210000, mad: 3500 },
     415: { xof: 270000, mad: 4500 },
     75: { xof: 50000, mad: 850 } /* page de site supplémentaire */
   },
   offres: [
     { id: "lancement", nom: "Lancement", prix: 825, unique: 1 },
-    { id: "presence", nom: "Présence", prix: 275 },
+    { id: "presence", nom: "Présence", prix: 320 },
     { id: "croissance", nom: "Croissance", prix: 415 }
   ]
 };
