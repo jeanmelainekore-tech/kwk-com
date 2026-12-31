@@ -5,13 +5,13 @@ var OFFRE = {
   prix: {
     825: { xof: 540000, mad: 9000 },
     320: { xof: 210000, mad: 3500 },
-    415: { xof: 270000, mad: 4500 },
+    500: { xof: 330000, mad: 5500 },
     75: { xof: 50000, mad: 850 } /* page de site supplémentaire */
   },
   offres: [
     { id: "lancement", nom: "Lancement", prix: 825, unique: 1 },
     { id: "presence", nom: "Présence", prix: 320 },
-    { id: "croissance", nom: "Croissance", prix: 415 }
+    { id: "croissance", nom: "Croissance", prix: 500 }
   ]
 };
 var DEVISE = "xof";
