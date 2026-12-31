@@ -127,28 +127,11 @@
       var pers = function (t) { bulle(t, 1); repond("Votre demande est transmise à l’équipe. Une personne vous répond demain dès 9 h.", AUTO, menu); };
       bulle("Bonsoir, bienvenue à l’Atelier Koffi. Que souhaitez-vous ?", 0, AUTO); menu();
     };
-    var sait = function (q) {
-      q = q.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/’/g, "'");
-      var a = function (r) { return r.test(q); };
-      if (a(/costume/) && a(/boubou/)) return "Un costume et un boubou font " + dh(205000) + " : " + dh(120000) + " pour le costume et " + dh(85000) + " pour le boubou. Voulez-vous un rendez-vous pour les mesures ?";
-      if (a(/livr|domicile|chez moi|payer|paiement|wave|orange money|avance|remise|reduction/)) return "Je n’ai pas cette information, et je préfère ne pas vous dire de bêtise. Je transmets votre question à l’atelier, qui vous répond demain dès 9 h.";
-      if (a(/mariage|semaine|delai|combien de temps|urgent|jours|pret /)) return "Un costume demande trois semaines, avec deux essayages. Pour un mariage, venez prendre vos mesures au plus vite : samedi à 10 h est libre.";
-      if (a(/ouvert|ferme|horaire|heure/)) return "L’atelier est ouvert du lundi au samedi, de 9 h à 18 h.";
-      if (a(/rendez|rdv|mesure|samedi|jeudi|lundi|d'accord|\boui\b/)) return "Avec plaisir. Je peux vous proposer jeudi à 17 h, samedi à 10 h ou lundi à 9 h. L’atelier vous confirmera le créneau choisi.";
-      if (a(/retouche|ourlet|raccourcir|reprendre/)) return "Les retouches sont faites sous 48 heures, à partir de " + dh(5000) + ".";
-      if (a(/boubou/)) return "Le boubou de cérémonie est à " + dh(85000) + ", avec la broderie de votre choix.";
-      if (a(/costume|veste|pantalon/)) return "Le costume deux pièces est à " + dh(120000) + ". Comptez trois semaines et deux essayages.";
-      if (a(/prix|tarif|combien|cout/)) return "Le costume est à " + dh(120000) + ", le boubou à " + dh(85000) + ", les retouches dès " + dh(5000) + ". Lequel vous intéresse ?";
-      if (a(/ou etes|ou se trouve|adresse|situe|quartier|abidjan/)) return "L’atelier est à Abidjan. Je demande à l’équipe de vous envoyer le plan.";
-      if (a(/merci/)) return "Avec plaisir. Bonne soirée, et à bientôt à l’atelier.";
-      if (a(/^\s*(bonjour|bonsoir|salut|hello)/)) return "Bonsoir ! Cherchez-vous un costume, un boubou ou une retouche ?";
-      return "Je ne suis pas certaine de la réponse. Je transmets votre question à l’atelier, qui vous répond demain dès 9 h.";
-    };
     var ia = function () {
-      var idees = function () { boutons(["Costume et boubou, combien ?", "Mon mariage est dans un mois", "Vous livrez à domicile ?"].map(function (x) { return [x, demande]; })); };
-      var demande = function (t) { bulle(t, 1); repond(sait(t), "Assistance IA, 20 h 16", idees, 1200); };
+      var parle = koffi(), idees = function () { boutons(["Je me marie dans deux mois", "C’est un peu cher, non ?", "Vous êtes un robot ?"].map(function (x) { return [x, demande]; })); };
+      var demande = function (t) { bulle(t, 1); repond(parle(t), "Assistance IA, 20 h 16", null, 1100); };
       $("e-form").onsubmit = function (e) { e.preventDefault(); var t = $("e-txt").value.trim(); if (!t || fil.querySelector(".att")) return; $("e-txt").value = ""; demande(t); };
-      bulle("Bonsoir, je suis l’assistante de l’Atelier Koffi. Posez-moi votre question, avec vos mots.", 0, "Assistance IA, 20 h 16"); idees();
+      bulle("Bonsoir, je suis l’assistante de l’Atelier Koffi. Dites-moi ce que vous cherchez, comme vous le diriez à une personne.", 0, "Assistance IA, 20 h 16"); idees();
     };
     var lance = function (m) {
       tour++; fil.innerHTML = ""; $("e-form").hidden = m !== "ia";
