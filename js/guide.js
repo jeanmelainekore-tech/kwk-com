@@ -1,4 +1,4 @@
-/* KWK-COM, assistant du site : un petit personnage qui se promène, propose son aide et mène à WhatsApp.
+/* KWK-COM, assistant du site : une petite abeille qui vole dans la page, se pose, propose son aide et mène à WhatsApp.
    Réponses préparées, aucun service extérieur. Les prix sont lus dans la page, jamais recopiés ici.
    Sans JavaScript, le bouton WhatsApp d’origine (.wab) reste en place. */
 (function () {
@@ -12,96 +12,131 @@
   var simple = function (t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[’`]/g, "'").replace(/\s+/g, " ").trim(); };
   var vue = function () { var v = [].filter.call(d.querySelectorAll("[data-vue]"), function (x) { return !x.hidden; })[0]; return v ? v.getAttribute("data-vue") : "accueil"; };
 
-  /* ── le personnage ── */
+  /* ── l’abeille ── */
   var g = el("div", "guide");
   g.innerHTML = '<div class="g-bulle" hidden><button type="button" class="g-dit"></button><button type="button" class="g-non" aria-label="Fermer le message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
-    '<button type="button" class="g-perso" aria-haspopup="dialog" aria-expanded="false" aria-controls="g-panneau" aria-label="Ouvrir l’assistant KWK-COM"><svg viewBox="0 0 96 104" aria-hidden="true"><defs>' +
-    '<radialGradient id="g-c" cx=".34" cy=".2" r=".95"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#DCE5FF"/><stop offset="1" stop-color="#7F9BEF"/></radialGradient>' +
-    '<linearGradient id="g-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2C78"/><stop offset="1" stop-color="#080C1B"/></linearGradient></defs>' +
-    '<ellipse class="g-ombre" cx="48" cy="99" rx="21" ry="3.6"/><g class="g-corps">' +
-    '<path d="M48 17V9" stroke="#AFC1F7" stroke-width="3.4" stroke-linecap="round"/><circle class="g-led" cx="48" cy="7" r="4.6"/>' +
-    '<path class="g-bras g-bg" d="M17 63q-9 4-8 13" /><path class="g-bras g-bd" d="M79 63q9 4 8 13" />' +
-    '<path d="M31 70h34q3 19-17 19T31 70Z" fill="url(#g-c)"/><path d="M48 75.500l1.700 3.600 3.600 1.700-3.600 1.700L48 86l-1.700-3.500-3.600-1.700 3.600-1.700Z" fill="#2F4BE0"/>' +
-    '<rect x="11" y="16" width="74" height="56" rx="27" fill="url(#g-c)"/><rect x="19" y="25" width="58" height="38" rx="18" fill="url(#g-v)"/><path d="M28 32q6-4 14-4" stroke="#fff" stroke-opacity=".35" stroke-width="2.600" stroke-linecap="round" fill="none"/>' +
-    '<g class="g-yeux"><rect x="33.500" y="37" width="8" height="13" rx="4"/><rect x="54.500" y="37" width="8" height="13" rx="4"/></g><path class="g-bouche" d="M43.500 54.500q4.500 3.600 9 0"/></g></svg></button>';
+    '<button type="button" class="g-perso" aria-haspopup="dialog" aria-expanded="false" aria-controls="g-panneau" aria-label="Ouvrir l’assistant KWK-COM"><i class="g-abeille" aria-hidden="true"></i></button>';
   var p = el("section", "g-panneau"); p.id = "g-panneau"; p.hidden = true; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Assistant KWK-COM");
-  p.innerHTML = '<header><div><b>Assistant KWK-COM</b><small>Réponses automatiques</small></div><button type="button" class="g-ferme" aria-label="Fermer l’assistant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>' +
+  p.innerHTML = '<header><div><b>Posez votre question</b><small>Assistant, réponses automatiques</small></div><button type="button" class="g-ferme" aria-label="Fermer l’assistant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>' +
     '<div class="g-fil" role="log" aria-live="polite" tabindex="0" aria-label="Conversation"></div><div class="g-choix"></div>' +
     '<form><input type="text" maxlength="300" autocomplete="off" aria-label="Votre message" placeholder="Écrivez votre question"><button type="submit" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>' +
     '<footer><a class="g-wa" target="_blank" rel="noopener">Écrire sur WhatsApp</a><button type="button" class="g-pause" aria-pressed="false">Rester en place</button></footer>';
   d.body.appendChild(g); d.body.appendChild(p); vieux.hidden = true; vieux.style.display = "none";
   var q = function (s, r) { return (r || p).querySelector(s); };
-  var bulle = q(".g-bulle", g), dit = q(".g-dit", g), perso = q(".g-perso", g), yeux = q(".g-yeux", g), fil = q(".g-fil"), choix = q(".g-choix"), form = q("form"), champ = q("input"), wa = q(".g-wa"), pause = q(".g-pause");
+  var bulle = q(".g-bulle", g), dit = q(".g-dit", g), perso = q(".g-perso", g), corps = q(".g-abeille", g), fil = q(".g-fil"), choix = q(".g-choix"), form = q("form"), champ = q("input"), wa = q(".g-wa"), pause = q(".g-pause");
 
-  /* ── déplacements ── */
-  var x = 0, y = 0, fixe = calme || garde("g-fixe") === "1", survol = false, saisie = false, tDep, tFin, tScroll;
-  var taille = function () { return { l: perso.offsetWidth, h: perso.offsetHeight }; };
+  /* ── le vol : l’abeille vole, se pose sur un bord de la page, repart ── */
+  var x = -90, y = 160, sens = 1, etat = "pose", fixe = calme || garde("g-fixe") === "1", survol = false, saisie = false;
+  var but = null, perchoir = null, image = 0, anim = 0, tSuite, tScroll, souris = [-999, -999], tours = 0;
+  var PIEDS = .845; /* hauteur des pattes dans l’image au repos */
+  var T = function () { return perso.offsetWidth || 58; };
   var L = function () { return d.documentElement.clientWidth; }, H = function () { return w.innerHeight; };
-  function pose(nx, ny, sec) {
-    var t = taille(), dx = nx - x;
-    x = Math.max(8, Math.min(nx, L() - t.l - 8)); y = Math.max(8, Math.min(ny, H() - t.h - 8));
-    var duree = sec === 0 || calme ? 0 : Math.max(.7, Math.min(3.4, Math.hypot(dx, ny - (g._y || ny)) / 260));
-    g._y = y; g.style.transitionDuration = duree + "s"; g.style.transform = "translate3d(" + x + "px," + y + "px,0)";
-    g.classList.toggle("droite", x + t.l / 2 > L() / 2); g.classList.toggle("bas", y > 210);
-    g.style.setProperty("--p", duree ? Math.max(-9, Math.min(9, dx / 22)) + "deg" : "0deg");
-    clearTimeout(tFin); tFin = setTimeout(function () { g.style.setProperty("--p", "0deg"); }, duree * 780);
+  function dessine(px, py, angle, n) {
+    g.style.transform = "translate3d(" + px.toFixed(1) + "px," + py.toFixed(1) + "px,0)";
+    corps.style.transform = "scaleX(" + sens + ") rotate(" + (angle || 0).toFixed(1) + "deg)";
+    corps.style.backgroundPosition = (n * 100 / 7) + "% 0";
+    g.classList.toggle("droite", px + T() / 2 > L() / 2); g.classList.toggle("bas", py > 130);
   }
-  var maison = function () { var t = taille(), m = L() > 900 ? 22 : 12; return [L() - t.l - m, H() - t.h - m]; };
-  /* ce que le personnage cacherait à cet endroit : un bouton coûte cher, un texte un peu, le vide rien */
+  function posee() { etat = "pose"; cancelAnimationFrame(anim); anim = 0; dessine(x, y, 0, 7); }
+  function boucle(t) {
+    anim = requestAnimationFrame(boucle);
+    image++; var n = Math.floor(image / 2) % 7;
+    if (etat === "vol") {
+      var b = but; if (!b.t0) b.t0 = t;
+      var k = Math.min(1, (t - b.t0) / b.duree), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2, u = 1 - e;
+      var nx = u * u * u * b.x0 + 3 * u * u * e * b.x1 + 3 * u * e * e * b.x2 + e * e * e * b.x3, ny = u * u * u * b.y0 + 3 * u * u * e * b.y1 + 3 * u * e * e * b.y2 + e * e * e * b.y3;
+      var vx = nx - x; if (Math.abs(vx) > .5) sens = vx > 0 ? 1 : -1;
+      x = nx; y = ny; b.v = (b.v || 0) * .85 + Math.min(16, Math.abs(vx) * 2.2) * .15;
+      var o = Math.sin(Math.PI * k);
+      dessine(x + Math.sin(t / 130) * 2.4 * o, y + Math.sin(t / 95) * 3.2 * o, b.v, n);
+      if (k === 1) { b = but; but = null; if (b.air) { etat = "air"; } else { if (b.sens) sens = b.sens; posee(); } if (b.fin) b.fin(); }
+    } else dessine(x + Math.sin(t / 420) * 3, y + Math.sin(t / 260) * 3.5, Math.sin(t / 700) * 3, n); /* sur place */
+  }
+  function vole(nx, ny, o) {
+    o = o || {}; var dx = nx - x, dy = ny - y, D = Math.hypot(dx, dy);
+    if (D < 4 && !o.air) { posee(); if (o.fin) o.fin(); return; }
+    if (calme) { x = nx; y = ny; if (o.sens) sens = o.sens; posee(); if (o.fin) o.fin(); return; }
+    var c = Math.min(130, 30 + D * .28), s = Math.random() < .5 ? 1 : -1;
+    but = { x0: x, y0: y, x3: nx, y3: ny, x1: x + dx * .25, y1: Math.max(10, y + dy * .15 - c), x2: x + dx * .8 + s * 20, y2: Math.max(10, ny - c * .7), duree: Math.max(900, Math.min(3000, 700 + D * 2.3)), air: o.air, sens: o.sens, fin: o.fin };
+    etat = "vol"; if (!anim) anim = requestAnimationFrame(boucle);
+  }
+  function fremit() { if (calme || etat !== "pose") return; var i = 0, t = setInterval(function () { if (etat !== "pose" || i > 8) { clearInterval(t); if (etat === "pose") dessine(x, y, 0, 7); return; } dessine(x, y, 0, i++ % 7); }, 34); }
+
+  /* ce que l’abeille cacherait à cet endroit : un bouton coûte cher, un texte un peu, le vide rien */
   function gene(px, py) {
-    var t = taille(), n = 0; g.style.visibility = "hidden";
-    [[.5, .5], [.12, .15], [.88, .15], [.12, .9], [.88, .9], [.5, .1], [.5, .95]].forEach(function (c) {
-      var e = d.elementFromPoint(px + t.l * c[0], py + t.h * c[1]); if (!e) return;
-      if (e.closest("a,button,input,select,textarea,label,summary")) n += 100;
-      else if (e.closest("h1,h2,h3,h4,p,li,dt,dd,figure,blockquote,b,span,small")) n += 2;
+    var t = T(), n = 0; g.style.visibility = "hidden";
+    [[.5, .45], [.1, .4], [.9, .4], [.25, .75], [.75, .75]].forEach(function (c) {
+      var e = d.elementFromPoint(px + t * c[0], py + t * c[1]); if (!e) return;
+      var a = e.closest("a,button,input,select,textarea,label,summary"), r = a && a.getBoundingClientRect();
+      if (a && r.width * r.height < 60000) n += 100; /* une grande carte cliquable reste un bon endroit */
+      else if ([].some.call(e.childNodes, function (k) { return k.nodeType === 3 && k.data.trim(); })) n += 2;
     });
     g.style.visibility = ""; return n;
   }
+  /* chez elle : posée sur le bas de l’écran, à droite, à côté des liens et jamais dessus */
+  function maison(fin) {
+    perchoir = null; var t = T(), py = H() - t * PIEDS, i, c, m = null;
+    for (i = 0; i < 6; i++) { c = [L() - t - 14 - i * t * .9, 0]; c[1] = gene(c[0], py); if (!m || c[1] < m[1]) m = c; if (!c[1]) break; }
+    vole(m[0], py, { sens: -1, fin: fin });
+  }
+  /* un bord libre et visible : photo, carte, bouton, encadré */
+  function bord() {
+    var t = T(), l = [];
+    [].forEach.call(d.querySelectorAll("main figure,main .of,main .mesure,main .pk,main .res,main .tot,main .bt,main video,main section.b,main details,main dl,main img"), function (e) {
+      var r = e.getBoundingClientRect(); if (r.width < 90 || r.height < 30 || r.top < 135 || r.top > H() - 40) return;
+      for (var i = 0; i < 3; i++) {
+        var f = Math.random(), px = r.left + 6 + f * (r.width - t - 12), py = r.top - t * PIEDS;
+        if (px < 4 || px > L() - t - 4 || Math.hypot(px - x, py - y) < 110) continue;
+        if (gene(px, py) === 0) { l.push({ e: e, dx: px - r.left }); break; }
+      }
+    });
+    return l.length ? l[Math.floor(Math.random() * l.length)] : null;
+  }
+  function suit() { if (!perchoir || etat !== "pose") return; var r = perchoir.e.getBoundingClientRect(); x = r.left + perchoir.dx; y = r.top - T() * PIEDS; if (y < 84 || y > H() - T() * .6 || !r.width) { y = Math.max(-60, Math.min(y, H())); maison(prochain); } else dessine(x, y, 0, 7); }
   function promene() {
-    if (fixe || survol || saisie || !p.hidden || d.hidden) return;
-    var t = taille(), m = L() > 900 ? 22 : 10, bas = H() - t.h - m, l = [], i;
-    for (i = 0; i < 7; i++) l.push([m + (L() - t.l - 2 * m) * i / 6, bas]);
-    for (i = 1; i < 4; i++) { var h = 96 + (bas - 96) * i / 4; l.push([m, h], [L() - t.l - m, h]); }
-    l = l.filter(function (c) { return Math.hypot(c[0] - x, c[1] - y) > 90; }).map(function (c) { return { c: c, n: gene(c[0], c[1]) + Math.random() }; });
-    /* sur téléphone, il ne monte sur les côtés que si la place est vide */
-    if (L() <= 900) l = l.filter(function (o) { return o.c[1] === bas || o.n < 1; });
-    l = l.sort(function (a, b) { return a.n - b.n; });
-    if (!l.length || l[0].n >= 100) { var k = maison(); return pose(k[0], k[1]); }
-    var bons = l.filter(function (o) { return o.n < Math.floor(l[0].n) + 2 && o.n < 100; }), c = bons[Math.floor(Math.random() * bons.length)].c;
-    pose(c[0], c[1]);
+    if (fixe || survol || saisie || !p.hidden || d.hidden || !bulle.hidden || etat !== "pose") return prochain();
+    tours++; var b = tours % 3 ? bord() : null;
+    if (!b) { /* aucun bord libre : un petit tour, une pause en l’air dans un endroit vide, puis retour */
+      var c = null, t = T(), i, px, py; if (tours % 3 === 0) return maison(prochain);
+      for (i = 0; i < 24 && !c; i++) { px = 10 + Math.random() * (L() - t - 20); py = 130 + Math.random() * (H() - 260); if (Math.hypot(px - x, py - y) > 160 && !gene(px, py)) c = [px, py]; }
+      if (!c) return maison(prochain);
+      perchoir = null; return vole(c[0], c[1], { air: true, fin: function () { clearTimeout(tSuite); tSuite = setTimeout(function () { if (etat === "air" && p.hidden && !survol) maison(prochain); }, 2600); } });
+    }
+    var r = b.e.getBoundingClientRect(); perchoir = null;
+    vole(r.left + b.dx, r.top - T() * PIEDS, { fin: function () { perchoir = b; suit(); prochain(); } });
   }
-  function rythme() { clearInterval(tDep); if (!fixe) tDep = setInterval(function () { if (bulle.hidden) promene(); }, 7500); }
+  function prochain(ms) { clearTimeout(tSuite); if (!fixe) tSuite = setTimeout(promene, ms || 11000 + Math.random() * 7000); }
 
-  /* le regard suit la souris, et cligne */
-  if (!calme) {
-    d.addEventListener("pointermove", function (e) {
-      if (e.pointerType === "touch") return;
-      var r = perso.getBoundingClientRect(), a = e.clientX - r.left - r.width / 2, b = e.clientY - r.top - r.height / 2, n = Math.hypot(a, b) || 1, f = Math.min(1, n / 160);
-      yeux.style.transform = "translate(" + (a / n * 5 * f).toFixed(1) + "px," + (b / n * 3.5 * f).toFixed(1) + "px)";
-    }, { passive: true });
-  }
-  g.addEventListener("pointerenter", function () { survol = true; }); g.addEventListener("pointerleave", function () { survol = false; });
+  /* elle se laisse approcher : près du curseur, elle s’arrête en vol */
+  d.addEventListener("pointermove", function (e) {
+    if (e.pointerType === "touch" || calme) return; souris = [e.clientX, e.clientY];
+    var D = Math.hypot(e.clientX - x - T() / 2, e.clientY - y - T() / 2);
+    if (etat === "vol" && but && D < 90 && p.hidden) { but = null; etat = "air"; clearTimeout(tSuite); }
+    else if (etat === "air" && D > 170 && p.hidden) maison(prochain);
+  }, { passive: true });
+  perso.addEventListener("pointerenter", function (e) { survol = true; if (e.pointerType === "touch") return; fremit(); if (bulle.hidden && p.hidden) { dit.textContent = "Posez-moi votre question"; bulle.hidden = false; g.classList.add("bref"); } });
+  g.addEventListener("pointerleave", function () { survol = false; if (g.classList.contains("bref")) cache(); });
   g.addEventListener("focusin", function () { survol = true; }); g.addEventListener("focusout", function () { survol = false; });
   d.addEventListener("focusin", function (e) { if (p.contains(e.target) || !e.target.matches || !e.target.matches("input:not([type=radio]):not([type=checkbox]),textarea,select")) return; saisie = true; g.classList.add("discret"); cache(); });
   d.addEventListener("focusout", function () { saisie = false; g.classList.remove("discret"); });
-  addEventListener("scroll", function () { clearTimeout(tScroll); tScroll = setTimeout(function () { if (p.hidden && bulle.hidden && !fixe && gene(x, y) >= 100) promene(); }, 900); }, { passive: true });
-  addEventListener("resize", function () { if (p.hidden) { var k = maison(); pose(k[0], k[1], 0); } else assis(); });
+  addEventListener("scroll", function () {
+    suit(); clearTimeout(tScroll);
+    tScroll = setTimeout(function () { if (p.hidden && bulle.hidden && !perchoir && etat === "pose" && gene(x, y) >= 100) maison(); }, 700);
+  }, { passive: true });
+  addEventListener("resize", function () { if (!p.hidden) assis(); else if (perchoir) suit(); else maison(); });
 
   /* ── la bulle ── */
-  var PHRASES = {
-    accueil: "Bonjour ! Je peux faire quelque chose pour vous ?", services: "Je vous aide à choisir un service ?", forfaits: "Vous hésitez entre deux offres ?",
-    realisations: "Vous voulez un site comme ceux-ci ?", audit: "Une question sur le diagnostic ?", "a-propos": "Vous voulez en savoir plus sur nous ?", contact: "Je prépare votre message avec vous ?"
-  }, dites = {}, tB, tB2;
-  function cache() { bulle.hidden = true; clearTimeout(tB2); g.classList.remove("salue"); }
+  var tB, tB2;
+  function cache() { bulle.hidden = true; clearTimeout(tB2); g.classList.remove("bref"); }
   function parle(delai) {
-    clearTimeout(tB);
+    clearTimeout(tB); if (garde("g-dit") === "1") return;
     tB = setTimeout(function () {
-      var v = vue(); if (!p.hidden || saisie || dites[v] || !PHRASES[v] || garde("g-muet") === "1") return;
-      dites[v] = 1; dit.textContent = PHRASES[v]; bulle.hidden = false; g.classList.add("salue");
-      tB2 = setTimeout(function () { if (survol) { tB2 = setTimeout(cache, 5000); return; } cache(); }, L() > 900 ? 11000 : 7500);
+      if (!p.hidden || saisie || garde("g-dit") === "1") return;
+      garde("g-dit", "1"); dit.textContent = "Je peux faire quelque chose pour vous\u00a0?"; g.classList.remove("bref"); bulle.hidden = false; fremit();
+      tB2 = setTimeout(function () { if (survol) { tB2 = setTimeout(cache, 4000); return; } cache(); }, 7000);
     }, delai);
   }
-  q(".g-non", g).onclick = function () { garde("g-muet", "1"); cache(); perso.focus({ preventScroll: true }); };
+  q(".g-non", g).onclick = function () { cache(); perso.focus({ preventScroll: true }); };
 
   /* ── prix lus dans la page ── */
   function prix(zone, libelle) {
@@ -149,7 +184,7 @@
   function repond(t, lien, suite) {
     var m = el("p", "attend"); m.innerHTML = "<i></i><i></i><i></i>"; m.setAttribute("aria-hidden", "true"); fil.appendChild(m); choix.textContent = ""; bas();
     setTimeout(function () {
-      m.remove(); m = ligne(t);
+      m.remove(); m = ligne(t); fremit();
       if (lien) {
         var a = el("a", "g-lien", lien[0]); a.href = lien[1]; if (/^https/.test(lien[1])) { a.target = "_blank"; a.rel = "noopener"; a.classList.add("fort"); }
         else a.onclick = function () { if (L() < 900) ferme(true); };
@@ -178,25 +213,27 @@
   }
 
   /* ── ouvrir, fermer ── */
-  function assis() { var r = p.getBoundingClientRect(), t = taille(); pose(r.left + 16, r.top - t.h + 16, 1); }
+  function assis() { perchoir = null; vole(p.offsetLeft + 22, p.offsetTop - T() * PIEDS + 1, { sens: 1 }); }
   function ouvre() {
-    cache(); clearTimeout(tB); var debut = !fil.childNodes.length; p.hidden = false; g.classList.add("ouvert"); perso.setAttribute("aria-expanded", "true"); perso.setAttribute("aria-label", "Fermer l’assistant KWK-COM"); assis();
+    cache(); clearTimeout(tB); clearTimeout(tSuite); var debut = !fil.childNodes.length; p.hidden = false; g.classList.add("ouvert"); perso.setAttribute("aria-expanded", "true"); perso.setAttribute("aria-label", "Fermer l’assistant KWK-COM"); assis();
     if (debut) { ligne("Bonjour ! Je suis l’assistant de KWK-COM. Je peux faire quelque chose pour vous ?"); boutons([CH.projet, CH.offres, CH.choisir, CH.ex, CH.eq]); }
     if (L() > 900) champ.focus({ preventScroll: true }); else q(".g-ferme").focus({ preventScroll: true });
   }
-  function ferme(sansFocus) { p.hidden = true; g.classList.remove("ouvert"); perso.setAttribute("aria-expanded", "false"); perso.setAttribute("aria-label", "Ouvrir l’assistant KWK-COM"); survol = false; var k = maison(); pose(k[0], k[1]); if (sansFocus !== true) perso.focus({ preventScroll: true }); }
+  function ferme(sansFocus) { p.hidden = true; g.classList.remove("ouvert"); perso.setAttribute("aria-expanded", "false"); perso.setAttribute("aria-label", "Ouvrir l’assistant KWK-COM"); survol = false; maison(prochain); if (sansFocus !== true) perso.focus({ preventScroll: true }); }
   perso.onclick = function () { if (p.hidden) ouvre(); else ferme(); };
   dit.onclick = ouvre; q(".g-ferme").onclick = ferme;
   d.addEventListener("keydown", function (e) { if (e.key !== "Escape") return; if (!p.hidden) ferme(); else if (!bulle.hidden) cache(); });
   form.onsubmit = function (e) { e.preventDefault(); var t = champ.value.trim(); if (!t) return; champ.value = ""; recoit(t); };
-  var etat = function () { pause.setAttribute("aria-pressed", fixe); pause.textContent = fixe ? "Se promener" : "Rester en place"; };
+  var libelle = function () { pause.setAttribute("aria-pressed", fixe); pause.textContent = fixe ? "Se promener" : "Rester en place"; };
   if (calme) pause.hidden = true;
-  pause.onclick = function () { fixe = !fixe; garde("g-fixe", fixe ? "1" : "0"); etat(); rythme(); };
-  addEventListener("hashchange", function () { cache(); parle(6000); });
+  pause.onclick = function () { fixe = !fixe; garde("g-fixe", fixe ? "1" : "0"); libelle(); clearTimeout(tSuite); };
+  addEventListener("hashchange", function () { cache(); if (p.hidden && perchoir) maison(prochain); });
 
   /* ── arrivée ── */
-  etat(); majWa();
-  var k = maison(); pose(k[0], H() + 0, 0); 
-  setTimeout(function () { g.classList.add("la"); var m = maison(); pose(m[0], m[1]); }, 900);
-  parle(2600); rythme();
+  libelle(); majWa();
+  var im = new Image();
+  im.onload = function () {
+    setTimeout(function () { y = H() * .42; dessine(x, y, 0, 0); g.classList.add("la"); maison(function () { parle(700); prochain(16000); }); }, 1100);
+  };
+  im.src = "img/abeille.webp";
 })();
