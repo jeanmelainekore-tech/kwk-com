@@ -236,9 +236,9 @@ blockquote{margin:32px 0 0;padding:0}
 @media(max-width:820px){.alt img{height:auto;aspect-ratio:1.12;object-position:var(--x) 20%}.alt:not(.jour) img{-webkit-mask:linear-gradient(#000 78%,transparent);mask:linear-gradient(#000 78%,transparent)}.alt:not(.jour)::after{display:none}}
 .ph1 .pause{transition:background-color 1.8s ease-in-out}.jour .pause{background:rgba(20,17,12,.78)}
 
-/* ouverture : l’enseigne change avec l’image, le titre reste */
+/* ouverture : le métier change avec l’image, le titre reste */
 .ens{position:absolute;z-index:3;right:72px;bottom:80px;display:grid;justify-items:end;pointer-events:none}
 .ens p{grid-area:1/1;align-self:end;background:rgba(6,9,19,.84);color:#F6F1E7;border-left:2px solid #E2B64A;padding:14px 22px 15px 18px;opacity:0;transition:opacity .7s ease-in-out}
 .ens p.on{opacity:1;transition-delay:.8s}
-.ens b{display:block;font:400 27px/1.15 var(--h);letter-spacing:-.02em}.ens span{display:block;margin-top:5px;font-size:14.5px;line-height:1.35;color:#D3D8E6}
-@media(max-width:820px){.ens{right:auto;left:20px;bottom:auto;top:calc(89vw - 42px);transform:translateY(-100%);justify-items:start;max-width:calc(100% - 40px)}.ens p{padding:9px 14px 10px 12px}.ens b{font-size:19px}.ens span{font-size:13px;margin-top:3px}}
+.ens b{display:block;font:400 27px/1.15 var(--h);letter-spacing:-.02em}
+@media(max-width:820px){.ens{right:auto;left:20px;bottom:auto;top:calc(89vw - 42px);transform:translateY(-100%);justify-items:start;max-width:calc(100% - 40px)}.ens p{padding:9px 14px 10px 12px}.ens b{font-size:19px}}
