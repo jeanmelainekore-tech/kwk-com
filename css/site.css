@@ -201,7 +201,7 @@ blockquote{margin:32px 0 0;padding:0}
 .lois article{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:14px 6%;border-top:1px solid var(--trait);padding:34px 0}.lois h2{font-size:clamp(25px,2.2vw,32px);letter-spacing:-.022em;line-height:1.15}.lois p{max-width:64ch;color:#D3D8E6}.lois p+p{margin-top:14px}
 .hero+.creme{padding-top:clamp(48px,5vw,80px)}
 @media(max-width:860px){.preuve,.fer,.etude,.fond,.lois article{grid-template-columns:minmax(0,1fr)}.photo{max-width:340px;width:100%}.inv>.cap{order:2}}
-@media(max-width:700px){#accueil .of .co li:nth-child(n+4){display:none}.b{padding-block:68px}#presence{padding-bottom:68px}.tt{margin-bottom:34px}.of .co{margin-bottom:26px}.of .px{margin:20px 0 22px}.duo>div{height:68vw;min-height:270px}.serv figure{aspect-ratio:16/10;margin-bottom:18px}.serv a{padding:18px 0 20px}.serv{display:grid;gap:14px}.chif{gap:16px}.chif dt{font-size:14px}.dev button{min-width:28px;padding:0 5px;font-size:14px}.tete .logo svg{height:38px}.tete .w{gap:8px}}
+@media(max-width:700px){#accueil .of .co:not(.tout) li:nth-child(n+4){display:none}.b{padding-block:68px}#presence{padding-bottom:68px}.tt{margin-bottom:34px}.of .co{margin-bottom:26px}.of .px{margin:20px 0 22px}.duo>div{height:68vw;min-height:270px}.serv figure{aspect-ratio:16/10;margin-bottom:18px}.serv a{padding:18px 0 20px}.serv{display:grid;gap:14px}.chif{gap:16px}.chif dt{font-size:14px}.dev button{min-width:28px;padding:0 5px;font-size:14px}.tete .logo svg{height:38px}.tete .w{gap:8px}}
 
 /* identité visuelle : sections claires et univers des clients */
 .creme:not(#demos){--clair:#0B1020;--encre:#F6F1E7;--doux:#4B546B;--trait:rgba(11,16,32,.18);--or:#83540C;--fond2:#F3EDE1;background:#F3EDE1;color:#0B1020;color-scheme:light}
@@ -254,3 +254,10 @@ blockquote{margin:32px 0 0;padding:0}
 @media(hover:hover){.ca:hover .ec>*{transform:translateY(-10px)}.ca:hover .vo{text-decoration-thickness:2px}}
 @media(max-width:860px){.ca,.ca.inv{grid-template-columns:minmax(0,1fr);gap:28px}.ca.inv .ec{order:0}.ec-k{aspect-ratio:1/1}.ec-k img{width:52%}.nav{padding-top:18px;border-radius:7px}.nav i{top:6px;width:6px;height:6px;left:9px}.nav i+i{left:19px}.nav i+i+i{left:29px}}
 @media(prefers-reduced-motion:reduce){.ec>*{transition:none}.ca:hover .ec>*{transform:none}}
+
+/* offre Lancement : chaque prestation, ce que c’est et pourquoi */
+.of .co.tout{margin-bottom:20px}.of .vd{margin:0 0 34px}
+.lp{margin-top:36px}.lp data{display:block;font:300 clamp(40px,3.6vw,54px)/1.1 var(--h);letter-spacing:-.035em;margin:6px 0 10px}.lp small{display:block;font-size:15px;line-height:1.5;color:var(--doux);max-width:34ch}
+.det{list-style:none;margin:0;padding:0}.det li{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:6px 28px;border-top:1px solid var(--trait);padding:24px 0;align-items:baseline}.det li:last-child{border-bottom:1px solid var(--trait)}
+.det h3{font-size:26px}.det p{font-size:17px;line-height:1.5}.det .pq2{color:var(--doux);margin-top:6px}.det b{font-weight:600}
+@media(max-width:560px){.det li{grid-template-columns:minmax(0,1fr)}}
