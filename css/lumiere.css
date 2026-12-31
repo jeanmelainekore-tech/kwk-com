@@ -1,0 +1,95 @@
+/* KWK-COM, couche lumière : verre, reflets, halos et mouvements.
+   Posée après site.css. Elle n’enlève rien : sans elle, le site reste complet. */
+:root{
+  --iris:linear-gradient(90deg,#4C86F0,#8B6CF6 24%,#3FD0C9 50%,#E4C184 76%,#4C86F0);
+  --sortie:cubic-bezier(.23,1,.32,1);
+}
+
+/* ───────── en-tête : verre dépoli dès qu’on quitte le haut de page ───────── */
+.tete{transition:background-color .35s var(--sortie),box-shadow .35s var(--sortie)}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  body:not(.haut) .tete{background:rgba(8,12,27,.88);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);box-shadow:0 1px 0 rgba(245,239,228,.13),0 18px 40px -28px rgba(0,0,0,.9)}
+}
+
+/* ───────── boutons : reflet qui traverse, appui net ───────── */
+.bt{position:relative;overflow:hidden;isolation:isolate;transition:background-color .25s var(--sortie),color .25s var(--sortie),border-color .25s var(--sortie),transform .16s var(--sortie),box-shadow .3s var(--sortie)}
+.bt:active{transform:scale(.97)}
+.bt::after{content:"";position:absolute;inset:-1px;z-index:-1;pointer-events:none;background:linear-gradient(105deg,transparent 34%,rgba(255,255,255,.7) 50%,transparent 66%);transform:translateX(-130%)}
+.hero.s .bts .bt::after{display:none}
+.ph1 .bt{transition:background-color 1.8s ease-in-out,color 1.8s ease-in-out,border-color 1.8s ease-in-out,transform .16s var(--sortie),box-shadow .3s var(--sortie)}
+@media(hover:hover){
+  .bt:hover::after{transform:translateX(130%);transition:transform .75s var(--sortie)}
+  .bt:not(.cl):hover{box-shadow:0 16px 36px -16px rgba(228,193,132,.6)}
+  .hero.s .bts .bt:hover{box-shadow:none}
+}
+
+/* ───────── premier écran : lumière liquide derrière le titre ───────── */
+.ph1::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(58% 72% at 6% 100%,rgba(47,75,224,.36),transparent 64%),radial-gradient(38% 48% at 28% 0%,rgba(139,108,246,.16),transparent 70%);transition:opacity 1.8s ease-in-out}
+.ph1 .lueur{position:absolute;inset:0;z-index:1;width:100%;height:100%;pointer-events:none;opacity:0;transition:opacity 1.8s ease-in-out}
+.ph1 .lueur.vu{opacity:1}
+.ph1.gl::after,.ph1.jour::after,.ph1.jour .lueur{opacity:0}
+@keyframes monte{from{opacity:0;transform:translateY(20px);filter:blur(6px)}}
+.debut .ph1 h1,.debut .ph1 .lead,.debut .ph1 .bts,.debut .ph1 .lieux{animation:monte .95s var(--sortie) both}
+.debut .ph1 .lead{animation-delay:.12s}.debut .ph1 .bts{animation-delay:.22s}.debut .ph1 .lieux{animation-delay:.32s}
+/* le métier affiché : plaque de verre */
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .ens p{background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.03)),rgba(8,12,27,.56);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 0 0 1px rgba(255,255,255,.07),0 24px 50px -24px rgba(0,0,0,.75)}
+}
+
+/* ───────── fonds : une lumière par section, plus d’aplats ───────── */
+.lum{background-image:radial-gradient(52% 46% at 0% 0%,rgba(47,75,224,.2),transparent 70%),radial-gradient(40% 34% at 100% 52%,rgba(139,108,246,.09),transparent 72%)}
+.hero{background-image:radial-gradient(56% 74% at 100% 0%,rgba(47,75,224,.26),transparent 70%)}
+.creme:not(#demos){background-image:radial-gradient(70% 52% at 100% 0%,#FDFAF3,transparent 66%),radial-gradient(52% 42% at 0% 100%,rgba(228,193,132,.2),transparent 70%)}
+.s-site,.tot,.res{background:radial-gradient(110% 80% at 15% 0%,#4563FF 0%,transparent 60%),linear-gradient(165deg,#1E3BD0,#12259A)}
+footer{position:relative}
+footer::before{content:"";position:absolute;inset:-1px 0 auto;height:1px;background:var(--iris);opacity:.6}
+
+/* ───────── bandeaux d’appel : cobalt liquide ───────── */
+.cob.liq{position:relative;isolation:isolate;overflow:clip;background:radial-gradient(80% 120% at 88% 8%,#3D5BFF 0%,transparent 56%),radial-gradient(70% 110% at 8% 100%,#5B2FD6 0%,transparent 60%),linear-gradient(120deg,#1227A0,#1A35C4 45%,#0F1F86)}
+.liq canvas{position:absolute;inset:0;z-index:-2;width:100%;height:100%;opacity:0;transition:opacity 1.2s var(--sortie)}
+.liq canvas.vu{opacity:1}
+.liq::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(9,18,92,.5),rgba(9,18,92,.16) 55%,rgba(9,18,92,.3))}
+.liq::before{content:"";position:absolute;inset:0 0 auto;height:1px;z-index:1;background:var(--iris);opacity:.75}
+
+/* ───────── offres : carte mise en avant et halo qui suit le curseur ───────── */
+.of,.mesure{position:relative;isolation:isolate}
+.of.on{z-index:1;background:radial-gradient(120% 60% at 15% 0%,#4563FF 0%,transparent 62%),linear-gradient(180deg,#1E3BD0,#12259A);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13),0 50px 100px -50px rgba(47,75,224,.95)}
+.of.on::after{content:"";position:absolute;inset:0 0 auto;height:2px;background:var(--iris);background-size:200% 100%;animation:coule 10s linear infinite}
+@keyframes coule{to{background-position:200% 0}}
+@media(hover:hover){
+  .of::before,.mesure::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .4s var(--sortie);background:radial-gradient(440px circle at var(--mx,50%) var(--my,0%),rgba(120,150,255,.17),transparent 62%)}
+  .of.on::before{background:radial-gradient(440px circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.16),transparent 62%)}
+  .of:hover::before,.mesure:hover::before{opacity:1}
+}
+/* grands chiffres : reflet chromé */
+@supports ((-webkit-background-clip:text) or (background-clip:text)){
+  .of .px,.k-c .chif dd,.projets .tx li b{background:linear-gradient(180deg,#FFFFFF 28%,#B4C2F7 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+}
+
+/* ───────── téléphones et écrans : métal, verre, halo ───────── */
+.tel{position:relative;background:linear-gradient(150deg,#414960 0%,#0A0D16 20%,#05070D 62%,#1E2538 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13),inset 0 1px 0 rgba(255,255,255,.34),0 50px 80px -34px rgba(8,12,27,.65),0 0 90px -24px rgba(47,75,224,.5)}
+.tel::after{content:"";position:absolute;inset:8px;border-radius:33px;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.15) 0%,rgba(255,255,255,.04) 20%,transparent 36%)}
+.creme .tel{box-shadow:inset 0 0 0 1px rgba(255,255,255,.13),inset 0 1px 0 rgba(255,255,255,.34),0 60px 90px -42px rgba(11,16,32,.6)}
+.ec{position:relative;isolation:isolate}
+.ec-c{background:radial-gradient(90% 85% at 50% 28%,#2C5DAB 0%,#12305F 56%,#0A1D42 100%)}
+.ec-k{background:radial-gradient(90% 85% at 50% 18%,#17715B 0%,#0B4636 56%,#06271E 100%)}
+.ec::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.11),transparent 32%)}
+.k-c .cap{box-shadow:0 0 0 1px var(--trait),0 60px 120px -52px rgba(76,134,240,.7)}
+.k-k .cap,.k-k .mob img{box-shadow:0 0 0 1px var(--trait),0 60px 120px -52px rgba(63,208,160,.45)}
+.k-k .mob img{box-shadow:0 0 0 clamp(4px,.55vw,8px) #020D0A,0 40px 80px -20px #000,0 0 90px -20px rgba(63,208,160,.4)}
+.barre{box-shadow:0 0 18px rgba(255,255,255,.55)}
+.barre::after{box-shadow:0 10px 30px rgba(8,12,27,.35),0 0 0 7px rgba(255,255,255,.2)}
+
+/* ───────── bouton WhatsApp : goutte lumineuse ───────── */
+.wab,.wab:hover{background:radial-gradient(120% 120% at 30% 18%,#5273FF,#1A35C4 58%,#12259A)}
+.wab{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 0 1px rgba(255,255,255,.2),0 14px 34px -8px rgba(47,75,224,.8);transition:transform .2s var(--sortie),box-shadow .3s var(--sortie),opacity .3s,visibility .3s}
+.wab:active{transform:scale(.94)}
+@media(hover:hover){.wab:hover{transform:scale(1.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 0 1px rgba(255,255,255,.3),0 18px 44px -6px rgba(76,134,240,.95)}}
+
+/* ───────── apparitions au défilement et changement de page ───────── */
+.anim .rv{opacity:0;transform:translateY(24px)}
+.anim .rv.vu{opacity:1;transform:none;transition:opacity .7s var(--sortie) calc(var(--i,0)*70ms),transform .85s var(--sortie) calc(var(--i,0)*70ms)}
+.anim [data-vue].entre{animation:entre .34s var(--sortie)}
+@keyframes entre{from{opacity:0;transform:translateY(10px)}}
+
+@media(prefers-reduced-motion:reduce){.bt::after{display:none}.debut .ph1 :is(h1,.lead,.bts,.lieux){animation:none}}
