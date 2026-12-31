@@ -1,9 +1,11 @@
 /* KWK-COM, assistant du site : une petite abeille qui vole dans la page, se pose, propose son aide et mène à WhatsApp.
-   Réponses préparées, aucun service extérieur. Les prix sont lus dans la page, jamais recopiés ici.
+   Avec l’adresse IA ci-dessous, une IA répond et ouvre WhatsApp quand il faut une personne.
+   Sans cette adresse, ou si l’IA ne répond pas, les réponses préparées prennent la suite. Leurs prix sont lus dans la page.
    Sans JavaScript, le bouton WhatsApp d’origine (.wab) reste en place. */
 (function () {
   var d = document, w = window, vieux = d.querySelector(".wab");
   if (!vieux || !w.OFFRE && typeof OFFRE === "undefined") return;
+  var IA = "https://assistant-kwk-com.assistant-site-kwk-com.workers.dev"; /* adresse du programme « assistant-site » ; vide : réponses préparées seulement */
   var TEL = OFFRE.tel;
   var calme = w.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
   var garde = function (k, v) { try { if (v === undefined) return sessionStorage.getItem(k); sessionStorage.setItem(k, v); } catch (x) { return null; } };
@@ -17,10 +19,10 @@
   g.innerHTML = '<div class="g-bulle" hidden><button type="button" class="g-dit"></button><button type="button" class="g-non" aria-label="Fermer le message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
     '<button type="button" class="g-perso" aria-haspopup="dialog" aria-expanded="false" aria-controls="g-panneau" aria-label="Ouvrir l’assistant KWK-COM"><i class="g-abeille" aria-hidden="true"></i></button>';
   var p = el("section", "g-panneau"); p.id = "g-panneau"; p.hidden = true; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Assistant KWK-COM");
-  p.innerHTML = '<header><div><b>Posez votre question</b><small>Assistant, réponses automatiques</small></div><button type="button" class="g-ferme" aria-label="Fermer l’assistant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>' +
+  p.innerHTML = '<header><div><b>Posez votre question</b><small>' + (IA ? "Assistant IA" : "Assistant, réponses automatiques") + '</small></div><button type="button" class="g-ferme" aria-label="Fermer l’assistant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>' +
     '<div class="g-fil" role="log" aria-live="polite" tabindex="0" aria-label="Conversation"></div><div class="g-choix"></div>' +
     '<form><input type="text" maxlength="300" autocomplete="off" aria-label="Votre message" placeholder="Écrivez votre question"><button type="submit" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>' +
-    '<footer><a class="g-wa" target="_blank" rel="noopener">Écrire sur WhatsApp</a><button type="button" class="g-pause" aria-pressed="false">Rester en place</button></footer>';
+    '<footer>' + (IA ? '<a href="#confidentialite" class="g-info">Vos données</a>' : '<a class="g-wa" target="_blank" rel="noopener">Écrire sur WhatsApp</a>') + '<button type="button" class="g-pause" aria-pressed="false">Rester en place</button></footer>';
   d.body.appendChild(g); d.body.appendChild(p); vieux.hidden = true; vieux.style.display = "none";
   var q = function (s, r) { return (r || p).querySelector(s); };
   var bulle = q(".g-bulle", g), dit = q(".g-dit", g), perso = q(".g-perso", g), corps = q(".g-abeille", g), fil = q(".g-fil"), choix = q(".g-choix"), form = q("form"), champ = q("input"), wa = q(".g-wa"), pause = q(".g-pause");
@@ -177,24 +179,47 @@
   ];
   var etape = 0, demande = {}, derniere = "";
   var DEF = "Bonjour KWK-COM, je souhaite un renseignement.";
-  function majWa() { wa.href = lienWa(derniere ? "Bonjour KWK-COM, j’ai une question : " + derniere : DEF); }
+  var question = function () { return lienWa(derniere ? "Bonjour KWK-COM, j’ai une question : " + derniere : DEF); };
+  if (IA) q(".g-info").onclick = function () { if (L() < 900) ferme(true); };
+  function majWa() { if (wa) wa.href = question(); }
   function ligne(t, moi) { var m = el("p", moi ? "moi" : "", t); fil.appendChild(m); return m; }
   function bas(m) { fil.scrollTop = m && m.offsetHeight > fil.clientHeight ? m.offsetTop : fil.scrollHeight; }
   function boutons(l) { choix.textContent = ""; l.forEach(function (t) { var b = el("button", "", t); b.type = "button"; b.onclick = function () { recoit(t); }; choix.appendChild(b); }); }
-  function repond(t, lien, suite) {
-    var m = el("p", "attend"); m.innerHTML = "<i></i><i></i><i></i>"; m.setAttribute("aria-hidden", "true"); fil.appendChild(m); choix.textContent = ""; bas();
-    setTimeout(function () {
-      m.remove(); m = ligne(t); fremit();
-      if (lien) {
-        var a = el("a", "g-lien", lien[0]); a.href = lien[1]; if (/^https/.test(lien[1])) { a.target = "_blank"; a.rel = "noopener"; a.classList.add("fort"); }
-        else a.onclick = function () { if (L() < 900) ferme(true); };
-        fil.appendChild(a);
-      }
-      boutons(suite || SUITE); bas(m);
-    }, calme ? 0 : 650);
+  function points() { var m = el("p", "attend"); m.innerHTML = "<i></i><i></i><i></i>"; m.setAttribute("aria-hidden", "true"); fil.appendChild(m); choix.textContent = ""; bas(); return m; }
+  function montre(t, lien, suite) {
+    var m = ligne(t); fremit();
+    if (lien) {
+      var a = el("a", "g-lien", lien[0]); a.href = lien[1]; if (/^https/.test(lien[1])) { a.target = "_blank"; a.rel = "noopener"; a.classList.add("fort"); }
+      else a.onclick = function () { if (L() < 900) ferme(true); };
+      fil.appendChild(a);
+    }
+    boutons(suite || SUITE); bas(m);
   }
-  function recoit(t) {
-    var s = simple(t); ligne(t, 1); bas();
+  function repond(t, lien, suite) { var m = points(); setTimeout(function () { m.remove(); montre(t, lien, suite); }, calme ? 0 : 650); }
+
+  /* ── l’IA : elle répond, puis ouvre WhatsApp avec la demande déjà écrite ── */
+  var PAGES = { offres: ["Voir les offres", "#forfaits"], refonte: ["Voir la refonte et la boutique", "#refonte"], realisations: ["Voir les réalisations", "#realisations"], essai: ["Essayer les démonstrations", "#essai"], contact: ["Voir le contact", "#contact"] };
+  var attente = false, panne = false, idIA = "";
+  function numero() {
+    if (idIA || (idIA = garde("g-id"))) return idIA;
+    var o = crypto.getRandomValues(new Uint8Array(16)), h = [].map.call(o, function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+    idIA = h.replace(/^(.{8})(.{4})(.{4})(.{4})/, "$1-$2-$3-$4-"); garde("g-id", idIA); return idIA;
+  }
+  function memo(l) { var h = []; try { h = JSON.parse(garde("g-fil") || "[]"); } catch (x) {} if (!l) return h; h.push(l); garde("g-fil", JSON.stringify(h.slice(-40))); }
+  function demandeIA(t) {
+    if (attente) return; attente = true; derniere = t; ligne(t, 1); memo([1, t]); var m = points(), arret = new AbortController(), lent = setTimeout(function () { arret.abort(); }, 40000);
+    fetch(IA + "/question", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: numero(), texte: t }), signal: arret.signal })
+      .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
+      .then(function (r) {
+        m.remove(); var lien = r.passer_a_whatsapp ? ["Continuer sur WhatsApp", lienWa(r.message_whatsapp || "Bonjour KWK-COM, j’ai une question : " + t)] : PAGES[r.page] || null;
+        memo([0, r.message, lien]); montre(r.message, lien, r.passer_a_whatsapp ? [] : [CH.eq]);
+      })
+      .catch(function () { m.remove(); panne = true; prepare(t); })
+      .then(function () { clearTimeout(lent); attente = false; });
+  }
+  function recoit(t) { if (IA && !panne) return demandeIA(t); if (attente) return; ligne(t, 1); bas(); prepare(t); }
+  function prepare(t) {
+    var s = simple(t);
     if (/^(annuler|stop)$/.test(s)) { etape = 0; return repond("D’accord, on arrête là. Que voulez-vous savoir ?"); }
     if (t === CH.projet) { etape = 1; demande = {}; return repond("Très bien. Quel est votre métier ?", null, ["Commerce", "Salon ou beauté", "Bâtiment", "Restaurant", "Services"]); }
     if (etape === 1) { demande.metier = t; etape = 2; return repond("De quoi avez-vous besoin ?", null, ["Un site internet", "Une boutique en ligne", "Mes réseaux sociaux", "Répondre à mes clients", "Je ne sais pas encore"]); }
@@ -209,21 +234,22 @@
       var r = REGLES[i][1](); return repond(r[0], r[1]);
     }
     derniere = t; majWa();
-    repond("Je préfère que l’équipe vous réponde elle-même. Votre question est déjà écrite dans le message WhatsApp.", ["Envoyer ma question", wa.href], [CH.projet, CH.offres]);
+    repond("Je préfère que l’équipe vous réponde elle-même. Votre question est déjà écrite dans le message WhatsApp.", ["Envoyer ma question", question()], [CH.projet, CH.offres]);
   }
 
   /* ── ouvrir, fermer ── */
   function assis() { perchoir = null; vole(p.offsetLeft + 22, p.offsetTop - T() * PIEDS + 1, { sens: 1 }); }
   function ouvre() {
     cache(); clearTimeout(tB); clearTimeout(tSuite); var debut = !fil.childNodes.length; p.hidden = false; g.classList.add("ouvert"); perso.setAttribute("aria-expanded", "true"); perso.setAttribute("aria-label", "Fermer l’assistant KWK-COM"); assis();
-    if (debut) { ligne("Bonjour ! Je suis l’assistant de KWK-COM. Je peux faire quelque chose pour vous ?"); boutons([CH.projet, CH.offres, CH.choisir, CH.ex, CH.eq]); }
+    if (debut && IA && memo().length) { memo().forEach(function (l) { if (l[0]) ligne(l[1], 1); else montre(l[1], l[2], [CH.eq]); }); bas(); }
+    else if (debut) { ligne("Bonjour ! Je suis l’assistant " + (IA ? "IA " : "") + "de KWK-COM. Je peux faire quelque chose pour vous ?"); boutons([CH.projet, CH.offres, CH.choisir, CH.ex, CH.eq]); }
     if (L() > 900) champ.focus({ preventScroll: true }); else q(".g-ferme").focus({ preventScroll: true });
   }
   function ferme(sansFocus) { p.hidden = true; g.classList.remove("ouvert"); perso.setAttribute("aria-expanded", "false"); perso.setAttribute("aria-label", "Ouvrir l’assistant KWK-COM"); survol = false; maison(prochain); if (sansFocus !== true) perso.focus({ preventScroll: true }); }
   perso.onclick = function () { if (p.hidden) ouvre(); else ferme(); };
   dit.onclick = ouvre; q(".g-ferme").onclick = ferme;
   d.addEventListener("keydown", function (e) { if (e.key !== "Escape") return; if (!p.hidden) ferme(); else if (!bulle.hidden) cache(); });
-  form.onsubmit = function (e) { e.preventDefault(); var t = champ.value.trim(); if (!t) return; champ.value = ""; recoit(t); };
+  form.onsubmit = function (e) { e.preventDefault(); var t = champ.value.trim(); if (!t || attente) return; champ.value = ""; recoit(t); };
   var libelle = function () { pause.setAttribute("aria-pressed", fixe); pause.textContent = fixe ? "Se promener" : "Rester en place"; };
   if (calme) pause.hidden = true;
   pause.onclick = function () { fixe = !fixe; garde("g-fixe", fixe ? "1" : "0"); libelle(); clearTimeout(tSuite); };
