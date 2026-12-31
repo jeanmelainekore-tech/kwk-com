@@ -6,20 +6,18 @@ var OFFRE = {
     825: { xof: 540000, mad: 9000 },
     320: { xof: 210000, mad: 3500 },
     500: { xof: 330000, mad: 5500 },
-    75: { xof: 50000, mad: 850 }, /* page de site supplémentaire */
+    60: { xof: 40000, mad: 700 }, /* page de site supplémentaire */
     /* clients déjà équipés */
-    460: { xof: 300000, mad: 5000 }, /* refonte de site */
-    185: { xof: 120000, mad: 2000 }, /* création de 3 réseaux */
-    535: { xof: 350000, mad: 5900 }, /* site neuf */
-    380: { xof: 250000, mad: 4200 }, /* boutique ajoutée */
+    380: { xof: 250000, mad: 4200 }, /* refonte de site ; boutique ajoutée */
+    185: { xof: 120000, mad: 2000 }, /* création de 3 réseaux ; paiement en ligne */
+    460: { xof: 300000, mad: 5000 }, /* site neuf */
     610: { xof: 400000, mad: 6700 }, /* refonte de boutique */
     490: { xof: 320000, mad: 5400 }, /* refonte site et réseaux */
     /* options */
-    45: { xof: 30000, mad: 500 }, /* réseau en plus */
-    115: { xof: 75000, mad: 1250 }, /* blog et 3 articles */
-    230: { xof: 150000, mad: 2500 }, /* logo et identité ; paiement en ligne */
-    55: { xof: 35000, mad: 600 }, /* entretien d’un site, par mois */
-    90: { xof: 60000, mad: 1000 } /* entretien d’une boutique, par mois */
+    40: { xof: 25000, mad: 450 }, /* réseau en plus ; entretien d’un site, par mois */
+    105: { xof: 70000, mad: 1200 }, /* blog et 3 articles */
+    150: { xof: 100000, mad: 1700 }, /* logo et identité */
+    75: { xof: 50000, mad: 850 } /* entretien d’une boutique, par mois */
   },
   offres: [
     { id: "lancement", nom: "Lancement", prix: 825, unique: 1 },
