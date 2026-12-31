@@ -48,6 +48,7 @@
         rang = n; charge(n + 1);
         if (n < 0) avant.classList.remove("on");
         else { vues5[n].classList.add("on"); if (avant) setTimeout(function () { avant.classList.remove("on"); }, 1900); }
+        tous("#ens p").forEach(function (p, i) { p.classList.toggle("on", i === n + 1); });
         ouv.classList.toggle("jour", n >= 0 && vues5[n].classList.contains("jour"));
       }, 6000);
     }
