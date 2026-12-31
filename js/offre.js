@@ -5,7 +5,8 @@ var OFFRE = {
   prix: {
     825: { xof: 540000, mad: 9000 },
     275: { xof: 180000, mad: 3000 },
-    415: { xof: 270000, mad: 4500 }
+    415: { xof: 270000, mad: 4500 },
+    75: { xof: 50000, mad: 850 } /* page de site supplémentaire */
   },
   offres: [
     { id: "lancement", nom: "Lancement", prix: 825, unique: 1 },

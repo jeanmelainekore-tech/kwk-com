@@ -17,7 +17,7 @@
     vues.forEach(function (v) { v.hidden = v !== vue; });
     tous("[data-nav]").forEach(function (a) { a.dataset.nav === vue.id ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
     var t = vue.querySelector("h1"); document.title = (vue.id === "accueil" || !t ? "" : t.textContent + " | ") + "KWK-COM agence digitale";
-    if (cible === vue) window.scrollTo({ top: 0, behavior: "instant" }); else cible.scrollIntoView();
+    if (cible === vue) window.scrollTo({ top: 0, behavior: "instant" }); else cible.scrollIntoView({ behavior: "instant" });
     entete();
     if (vue.id === "contact") remplirDevis();
   }
