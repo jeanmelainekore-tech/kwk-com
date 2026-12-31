@@ -95,6 +95,70 @@
     else $("hist").classList.add("fixe");
   }
 
+  /* trois façons de répondre : WhatsApp Business simple, automatisé, assistance IA (réponses préparées) */
+  if ($("essai")) {
+    var fil = $("e-fil"), tour = 0;
+    var bulle = function (t, moi, note) {
+      var li = document.createElement("li"); li.textContent = t; if (moi) li.className = "m";
+      if (note) { var n = document.createElement("small"); n.textContent = note; li.appendChild(n); }
+      fil.appendChild(li); fil.scrollTop = fil.scrollHeight; return li;
+    };
+    var boutons = function (l) {
+      $("e-rep").innerHTML = "";
+      l.forEach(function (x) { var b = document.createElement("button"); b.type = "button"; b.textContent = x[0]; b.onclick = function () { x[1](x[0]); }; $("e-rep").appendChild(b); }); fil.scrollTop = fil.scrollHeight;
+    };
+    /* affiche « … », puis la réponse ; un changement de démonstration annule l’attente */
+    var repond = function (t, note, suite, delai) {
+      var k = tour, p = bulle("…"); p.className = "att";
+      boutons([]);
+      setTimeout(function () { if (k !== tour) return; fil.removeChild(p); bulle(t, 0, note); if (suite) suite(); }, delai || 900);
+    };
+    var AUTO = "Réponse automatique, 20 h 16", HUM = "Écrit par l’atelier, le lendemain à 9 h 05";
+    var simple = function () {
+      var q = function (rep) { return function (t) { bulle(t, 1); repond("Bonsoir et merci de votre message. L’atelier est fermé, nous vous répondons demain dès 9 h.", "Message d’absence, 20 h 16", function () { repond(rep, HUM, menuS, 1700); }); }; };
+      var menuS = function () { boutons([["Quel prix pour un costume ?", q("Bonjour. Un costume deux pièces est à " + dh(120000) + ", avec deux essayages.")], ["Êtes-vous ouverts samedi ?", q("Bonjour. Oui, samedi de 9 h à 18 h.")], ["Je voudrais un rendez-vous", q("Bonjour. Samedi à 10 h, cela vous convient ?")]]); };
+      bulle("Bienvenue à l’Atelier Koffi, tailleur sur mesure à Abidjan. Que pouvons-nous faire pour vous ?", 0, "Message d’accueil"); menuS();
+    };
+    var auto = function () {
+      var menu = function () { boutons([["Prix", prix], ["Horaires", heures], ["Rendez-vous", rdv], ["Parler à une personne", pers]]); };
+      var prix = function (t) { bulle(t, 1); repond("Costume deux pièces : " + dh(120000) + "\nBoubou de cérémonie : " + dh(85000) + "\nRetouches : dès " + dh(5000), AUTO, menu); };
+      var heures = function (t) { bulle(t, 1); repond("Du lundi au samedi, de 9 h à 18 h.", AUTO, menu); };
+      var rdv = function (t) { bulle(t, 1); repond("Quel créneau vous convient ?", AUTO, function () { boutons(["Jeudi 17 h", "Samedi 10 h", "Lundi 9 h"].map(function (c) { return [c, function (x) { bulle(x, 1); repond("C’est réservé : " + c.toLowerCase() + ", pour la prise de mesures. L’atelier est prévenu.", AUTO, menu); }]; })); }); };
+      var pers = function (t) { bulle(t, 1); repond("Votre demande est transmise à l’équipe. Une personne vous répond demain dès 9 h.", AUTO, menu); };
+      bulle("Bonsoir, bienvenue à l’Atelier Koffi. Que souhaitez-vous ?", 0, AUTO); menu();
+    };
+    var sait = function (q) {
+      q = q.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/’/g, "'");
+      var a = function (r) { return r.test(q); };
+      if (a(/costume/) && a(/boubou/)) return "Un costume et un boubou font " + dh(205000) + " : " + dh(120000) + " pour le costume et " + dh(85000) + " pour le boubou. Voulez-vous un rendez-vous pour les mesures ?";
+      if (a(/livr|domicile|chez moi|payer|paiement|wave|orange money|avance|remise|reduction/)) return "Je n’ai pas cette information, et je préfère ne pas vous dire de bêtise. Je transmets votre question à l’atelier, qui vous répond demain dès 9 h.";
+      if (a(/mariage|semaine|delai|combien de temps|urgent|jours|pret /)) return "Un costume demande trois semaines, avec deux essayages. Pour un mariage, venez prendre vos mesures au plus vite : samedi à 10 h est libre.";
+      if (a(/ouvert|ferme|horaire|heure/)) return "L’atelier est ouvert du lundi au samedi, de 9 h à 18 h.";
+      if (a(/rendez|rdv|mesure|samedi|jeudi|lundi|d'accord|\boui\b/)) return "Avec plaisir. Je peux vous proposer jeudi à 17 h, samedi à 10 h ou lundi à 9 h. L’atelier vous confirmera le créneau choisi.";
+      if (a(/retouche|ourlet|raccourcir|reprendre/)) return "Les retouches sont faites sous 48 heures, à partir de " + dh(5000) + ".";
+      if (a(/boubou/)) return "Le boubou de cérémonie est à " + dh(85000) + ", avec la broderie de votre choix.";
+      if (a(/costume|veste|pantalon/)) return "Le costume deux pièces est à " + dh(120000) + ". Comptez trois semaines et deux essayages.";
+      if (a(/prix|tarif|combien|cout/)) return "Le costume est à " + dh(120000) + ", le boubou à " + dh(85000) + ", les retouches dès " + dh(5000) + ". Lequel vous intéresse ?";
+      if (a(/ou etes|ou se trouve|adresse|situe|quartier|abidjan/)) return "L’atelier est à Abidjan. Je demande à l’équipe de vous envoyer le plan.";
+      if (a(/merci/)) return "Avec plaisir. Bonne soirée, et à bientôt à l’atelier.";
+      if (a(/^\s*(bonjour|bonsoir|salut|hello)/)) return "Bonsoir ! Cherchez-vous un costume, un boubou ou une retouche ?";
+      return "Je ne suis pas certaine de la réponse. Je transmets votre question à l’atelier, qui vous répond demain dès 9 h.";
+    };
+    var ia = function () {
+      var idees = function () { boutons(["Costume et boubou, combien ?", "Mon mariage est dans un mois", "Vous livrez à domicile ?"].map(function (x) { return [x, demande]; })); };
+      var demande = function (t) { bulle(t, 1); repond(sait(t), "Assistance IA, 20 h 16", idees, 1200); };
+      $("e-form").onsubmit = function (e) { e.preventDefault(); var t = $("e-txt").value.trim(); if (!t || fil.querySelector(".att")) return; $("e-txt").value = ""; demande(t); };
+      bulle("Bonsoir, je suis l’assistante de l’Atelier Koffi. Posez-moi votre question, avec vos mots.", 0, "Assistance IA, 20 h 16"); idees();
+    };
+    var lance = function (m) {
+      tour++; fil.innerHTML = ""; $("e-form").hidden = m !== "ia";
+      $("e-mode").textContent = { simple: "WhatsApp Business", auto: "WhatsApp automatisé", ia: "Assistance IA" }[m];
+      ({ simple: simple, auto: auto, ia: ia })[m]();
+    };
+    tous("[name=essai]").forEach(function (r) { r.onchange = function () { lance(r.value); }; });
+    lance((document.querySelector("[name=essai]:checked") || { value: "simple" }).value);
+  }
+
   /* démonstrations */
   var D = {
     createur: { nom: "Yann Kobé", titre: "Votre marque, dans mes vidéos", img: "createur", c: "#2F4BE0", multi: 1, creneaux: ["Ce mois-ci", "Le mois prochain"], art: [["Vidéo dédiée", "60 secondes, publiée sur TikTok", 150000], ["Citation dans une vidéo", "15 secondes", 60000], ["Présence à un événement", "Une demi-journée à Abidjan", 200000]], intro: "Bonjour Yann, notre marque souhaite :", rep: "Merci ! Je vous envoie mes disponibilités et mes statistiques." },
