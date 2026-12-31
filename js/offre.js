@@ -13,7 +13,13 @@ var OFFRE = {
     535: { xof: 350000, mad: 5900 }, /* site neuf */
     380: { xof: 250000, mad: 4200 }, /* boutique ajoutée */
     610: { xof: 400000, mad: 6700 }, /* refonte de boutique */
-    490: { xof: 320000, mad: 5400 } /* refonte site et réseaux */
+    490: { xof: 320000, mad: 5400 }, /* refonte site et réseaux */
+    /* options */
+    45: { xof: 30000, mad: 500 }, /* réseau en plus */
+    115: { xof: 75000, mad: 1250 }, /* blog et 3 articles */
+    230: { xof: 150000, mad: 2500 }, /* logo et identité ; paiement en ligne */
+    55: { xof: 35000, mad: 600 }, /* entretien d’un site, par mois */
+    90: { xof: 60000, mad: 1000 } /* entretien d’une boutique, par mois */
   },
   offres: [
     { id: "lancement", nom: "Lancement", prix: 825, unique: 1 },
