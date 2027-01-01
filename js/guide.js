@@ -19,13 +19,16 @@
   g.innerHTML = '<div class="g-bulle" hidden><button type="button" class="g-dit"></button><button type="button" class="g-non" aria-label="Fermer le message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
     '<button type="button" class="g-perso" aria-haspopup="dialog" aria-expanded="false" aria-controls="g-panneau" aria-label="Ouvrir l’assistant KWK-COM"><i class="g-abeille" aria-hidden="true"></i></button>';
   var p = el("section", "g-panneau"); p.id = "g-panneau"; p.hidden = true; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Assistant KWK-COM");
-  p.innerHTML = '<header><div><b>Posez votre question</b><small>' + (IA ? "Assistant IA" : "Assistant, réponses automatiques") + '</small></div><button type="button" class="g-ferme" aria-label="Fermer l’assistant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>' +
-    '<div class="g-fil" role="log" aria-live="polite" tabindex="0" aria-label="Conversation"></div><div class="g-choix"></div>' +
-    '<form><input type="text" maxlength="300" autocomplete="off" aria-label="Votre message" placeholder="Écrivez votre question"><button type="submit" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>' +
-    '<footer>' + (IA ? '<a href="#confidentialite" class="g-info">Vos données</a>' : '<a class="g-wa" target="_blank" rel="noopener">Écrire sur WhatsApp</a>') + '<button type="button" class="g-pause" aria-pressed="false">Rester en place</button></footer>';
+  p.innerHTML = '<div class="g-mur"><div class="g-nom"><b>KWK-COM</b><small>' + (IA ? "Assistant IA" : "Assistant, réponses automatiques") + '</small></div>' +
+    '<div class="g-outils"><button type="button" class="g-pause" aria-pressed="false" aria-label="Garder l’abeille en place" title="Garder l’abeille en place"><svg class="la" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><svg class="va" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></button>' +
+    '<button type="button" class="g-ferme" aria-label="Fermer l’assistant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
+    '<div class="g-accueil"><h2>Bonjour,<br>je vous écoute.</h2><p>Parlez-moi de votre activité et de ce qu’il vous faut. Je vous réponds tout de suite.</p></div></div>' +
+    '<div class="g-fil" role="log" aria-live="polite" aria-label="Conversation"></div>' +
+    '<form><textarea rows="1" maxlength="300" autocomplete="off" enterkeyhint="send" aria-label="Votre message" placeholder="Écrivez-moi ici"></textarea><button type="submit" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>' +
+    '<footer><a class="g-wa" target="_blank" rel="noopener">Écrire à l’équipe sur WhatsApp</a>' + (IA ? '<a href="#confidentialite" class="g-info">Vos données</a>' : '') + '</footer>';
   d.body.appendChild(g); d.body.appendChild(p); vieux.hidden = true; vieux.style.display = "none";
   var q = function (s, r) { return (r || p).querySelector(s); };
-  var bulle = q(".g-bulle", g), dit = q(".g-dit", g), perso = q(".g-perso", g), corps = q(".g-abeille", g), fil = q(".g-fil"), choix = q(".g-choix"), form = q("form"), champ = q("input"), wa = q(".g-wa"), pause = q(".g-pause");
+  var bulle = q(".g-bulle", g), dit = q(".g-dit", g), perso = q(".g-perso", g), corps = q(".g-abeille", g), fil = q(".g-fil"), mur = q(".g-mur"), form = q("form"), champ = q("textarea"), wa = q(".g-wa"), pause = q(".g-pause");
 
   /* ── le vol : l’abeille vole, se pose sur un bord de la page, repart ── */
   var x = -90, y = 160, sens = 1, etat = "pose", fixe = calme || garde("g-fixe") === "1", survol = false, saisie = false;
@@ -58,8 +61,8 @@
     o = o || {}; var dx = nx - x, dy = ny - y, D = Math.hypot(dx, dy);
     if (D < 4 && !o.air) { posee(); if (o.fin) o.fin(); return; }
     if (calme) { x = nx; y = ny; if (o.sens) sens = o.sens; posee(); if (o.fin) o.fin(); return; }
-    var c = Math.min(130, 30 + D * .28), s = Math.random() < .5 ? 1 : -1;
-    but = { x0: x, y0: y, x3: nx, y3: ny, x1: x + dx * .25, y1: Math.max(10, y + dy * .15 - c), x2: x + dx * .8 + s * 20, y2: Math.max(10, ny - c * .7), duree: Math.max(900, Math.min(3000, 700 + D * 2.3)), air: o.air, sens: o.sens, fin: o.fin };
+    var c = D < 40 ? D * .4 : Math.min(130, 30 + D * .28), s = Math.random() < .5 ? 1 : -1;
+    but = { x0: x, y0: y, x3: nx, y3: ny, x1: x + dx * .25, y1: Math.max(10, y + dy * .15 - c), x2: x + dx * .8 + s * 20, y2: Math.max(10, ny - c * .7), duree: o.duree || Math.max(900, Math.min(3000, 700 + D * 2.3)), air: o.air, sens: o.sens, fin: o.fin };
     etat = "vol"; if (!anim) anim = requestAnimationFrame(boucle);
   }
   function fremit() { if (calme || etat !== "pose") return; var i = 0, t = setInterval(function () { if (etat !== "pose" || i > 8) { clearInterval(t); if (etat === "pose") dessine(x, y, 0, 7); return; } dessine(x, y, 0, i++ % 7); }, 34); }
@@ -116,7 +119,7 @@
     if (etat === "vol" && but && D < 90 && p.hidden) { but = null; etat = "air"; clearTimeout(tSuite); }
     else if (etat === "air" && D > 170 && p.hidden) maison(prochain);
   }, { passive: true });
-  perso.addEventListener("pointerenter", function (e) { survol = true; if (e.pointerType === "touch") return; fremit(); if (bulle.hidden && p.hidden) { dit.textContent = "Posez-moi votre question"; bulle.hidden = false; g.classList.add("bref"); } });
+  perso.addEventListener("pointerenter", function (e) { survol = true; if (e.pointerType === "touch") return; fremit(); if (bulle.hidden && p.hidden) { dit.textContent = "Je vous écoute"; bulle.hidden = false; g.classList.add("bref"); } });
   g.addEventListener("pointerleave", function () { survol = false; if (g.classList.contains("bref")) cache(); });
   g.addEventListener("focusin", function () { survol = true; }); g.addEventListener("focusout", function () { survol = false; });
   d.addEventListener("focusin", function (e) { if (p.contains(e.target) || !e.target.matches || !e.target.matches("input:not([type=radio]):not([type=checkbox]),textarea,select")) return; saisie = true; g.classList.add("discret"); cache(); });
@@ -152,8 +155,6 @@
   var des = function (z, l, avant) { var v = prix(z, l); return v ? avant + v + " hors taxes" : ""; };
 
   /* ── réponses ── */
-  var CH = { projet: "Démarrer mon projet", offres: "Voir les prix", choisir: "Quel forfait choisir ?", ex: "Voir vos réalisations", eq: "Parler à quelqu’un" };
-  var SUITE = [CH.projet, CH.offres, CH.eq];
   var REGLES = [
     [/^(?!.*(whatsapp|assist|repond|chatbot|(tu|vous) (es|etes)|(es|etes)[- ](tu|vous))).*(utilis|images?|photos?|videos?|creez|faites|travaill).*(\bia\b|intelligence artificielle)/, function () { return ["Oui, mais seulement à votre demande et avec votre accord. Sinon, nos professionnels travaillent avec vos vraies photos et vos vraies vidéos, sans les modifier.", ["Lire notre charte", "#charte"]]; }],
     [/(es|etes)([- ](tu|vous))? (une? )?(vraie? )?(ia|robot|humain|intelligence)|qui (es|etes)|ton nom|intelligence artificielle \?/, function () { return ["Je suis l’assistant du site. Mes réponses sont préparées par l’agence, et une personne de l’équipe prend la suite sur WhatsApp."]; }],
@@ -179,31 +180,37 @@
     [/realisation|exemple|reference|deja fait|portfolio|cfcda|kanon/, function () { return ["Nous avons réalisé le site du CFCDA, un centre de formation à Casablanca, et la maquette de la boutique de bijoux Dame Kanon à Abidjan.", ["Voir les réalisations", "#realisations"]]; }],
     [/\bou (etes|se trouve|est)|(etes|situes?|trouvez?|bases?) ou\b|quelle ville|adresse|bureau|maroc|casablanca|abidjan|cote d'ivoire|numero|telephone/, function () { return ["Nous travaillons en Côte d’Ivoire et au Maroc. Côte d’Ivoire, par WhatsApp : +225 07 10 38 70 33. Maroc, par téléphone : +212 6 33 18 58 87. Notre bureau est au Maârif, à Casablanca.", ["Voir le contact", "#contact"]]; }],
     [/merci|parfait|super|d'accord|\bok\b/, function () { return ["Avec plaisir. Je reste là si vous avez une autre question."]; }],
-    [/^(bonjour|bonsoir|salut|hello|coucou|bjr|slt)/, function () { return ["Bonjour ! Dites-moi ce que vous cherchez, ou choisissez ci-dessous."]; }]
+    [/^(bonjour|bonsoir|salut|hello|coucou|bjr|slt)/, function () { return ["Bonjour ! Que puis-je faire pour vous ?"]; }]
   ];
   var etape = 0, demande = {}, derniere = "";
   var DEF = "Bonjour KWK-COM, je souhaite un renseignement.";
   var question = function () { return lienWa(derniere ? "Bonjour KWK-COM, j’ai une question : " + derniere : DEF); };
   if (IA) q(".g-info").onclick = function () { if (L() < 900) ferme(true); };
   function majWa() { if (wa) wa.href = question(); }
-  function ligne(t, moi) {
-    var m = el("p", moi ? "moi" : "", moi ? t : "");
-    if (!moi) t.split(/(forfait (?:Lancement|Présence|Croissance|Élite))/i).forEach(function (x, i) { if (x) m.appendChild(i % 2 ? el("b", "", x) : d.createTextNode(x)); }); /* noms des forfaits en gras */
-    fil.appendChild(m); return m;
+  /* la réponse : des paragraphes, des listes, les forfaits et les prix en gras */
+  function riche(m, t) {
+    var ul = null, n = 0;
+    t.split(/\n+/).forEach(function (l) {
+      l = l.trim().replace(/(\d) (?=[a-zà-ÿ])/gi, "$1\u00a0"); if (!l) return; var puce = /^[-•*]\s+(.*)/.exec(l), e;
+      if (puce) { if (!ul) { ul = el("ul"); ul.style.animationDelay = n++ * 60 + "ms"; m.appendChild(ul); } e = el("li"); ul.appendChild(e); l = puce[1]; }
+      else { ul = null; e = el("p"); e.style.animationDelay = n++ * 60 + "ms"; m.appendChild(e); }
+      l.split(/(\*\*[^*]+\*\*|forfait (?:Lancement|Présence|Croissance|Élite)|\d[\d\s]*(?:FCFA|DH|€))/i).forEach(function (x, i) { if (x) e.appendChild(i % 2 ? el("b", /\d/.test(x) ? "fixe" : "", x.replace(/\*\*/g, "")) : d.createTextNode(x)); });
+    });
   }
-  function bas(m) { fil.scrollTop = m && m.offsetHeight > fil.clientHeight ? m.offsetTop : fil.scrollHeight; }
-  function boutons(l) { choix.textContent = ""; l.forEach(function (t) { var b = el("button", "", t); b.type = "button"; b.onclick = function () { recoit(t); }; choix.appendChild(b); }); }
-  function points() { var m = el("p", "attend"); m.innerHTML = "<i></i><i></i><i></i>"; m.setAttribute("aria-hidden", "true"); fil.appendChild(m); choix.textContent = ""; bas(); return m; }
-  function montre(t, lien, suite) {
-    var m = ligne(t); fremit();
+  function ligne(t, moi) { var m = el(moi ? "p" : "div", moi ? "moi" : "g-rep", moi ? t : ""); if (!moi) riche(m, t); fil.appendChild(m); return m; }
+  function bas(m) { fil.scrollTop = m && fil.scrollHeight - m.offsetTop > fil.clientHeight ? m.offsetTop - 24 : fil.scrollHeight; }
+  function cause() { p.classList.add("cause"); g.classList.add("cause"); }
+  function points() { var m = el("p", "attend", "Un instant…"); m.setAttribute("aria-hidden", "true"); fil.appendChild(m); bas(); cause(); assis(true); return m; }
+  function montre(t, lien) {
+    var m = ligne(t); assis();
     if (lien) {
       var a = el("a", "g-lien", lien[0]); a.href = lien[1]; if (/^https/.test(lien[1])) { a.target = "_blank"; a.rel = "noopener"; a.classList.add("fort"); }
       else a.onclick = function () { if (L() < 900) ferme(true); };
       fil.appendChild(a);
     }
-    boutons(suite || SUITE); bas(m);
+    bas(m); return m;
   }
-  function repond(t, lien, suite) { var m = points(); setTimeout(function () { m.remove(); montre(t, lien, suite); }, calme ? 0 : 650); }
+  function repond(t, lien) { var m = points(); setTimeout(function () { m.remove(); memo([0, t, lien]); montre(t, lien); }, calme ? 0 : 900); }
 
   /* ── l’IA : elle répond, puis ouvre WhatsApp avec la demande déjà écrite ── */
   var PAGES = { offres: ["Voir les offres", "#forfaits"], refonte: ["Voir la refonte et la boutique", "#refonte"], realisations: ["Voir les réalisations", "#realisations"], essai: ["Essayer les démonstrations", "#essai"], contact: ["Voir le contact", "#contact"] };
@@ -215,50 +222,60 @@
   }
   function memo(l) { var h = []; try { h = JSON.parse(garde("g-fil") || "[]"); } catch (x) {} if (!l) return h; h.push(l); garde("g-fil", JSON.stringify(h.slice(-40))); }
   function demandeIA(t) {
-    if (attente) return; attente = true; derniere = t; ligne(t, 1); memo([1, t]); var m = points(), arret = new AbortController(), lent = setTimeout(function () { arret.abort(); }, 40000);
+    if (attente) return; attente = true; derniere = t; majWa(); ligne(t, 1); memo([1, t]); var m = points(), arret = new AbortController(), lent = setTimeout(function () { arret.abort(); }, 40000);
     fetch(IA + "/question", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: numero(), texte: t }), signal: arret.signal })
       .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
       .then(function (r) {
         m.remove(); var lien = r.passer_a_whatsapp ? ["Continuer sur WhatsApp", lienWa(r.message_whatsapp || "Bonjour KWK-COM, j’ai une question : " + t)] : PAGES[r.page] || null;
-        memo([0, r.message, lien]); montre(r.message, lien, r.passer_a_whatsapp ? [] : [CH.eq]);
+        memo([0, r.message, lien]); montre(r.message, lien);
       })
       .catch(function () { m.remove(); panne = true; prepare(t); })
       .then(function () { clearTimeout(lent); attente = false; });
   }
-  function recoit(t) { if (IA && !panne) return demandeIA(t); if (attente) return; ligne(t, 1); bas(); prepare(t); }
+  function recoit(t) { if (IA && !panne) return demandeIA(t); if (attente) return; ligne(t, 1); memo([1, t]); prepare(t); }
   function prepare(t) {
     var s = simple(t);
     if (/^(annuler|stop)$/.test(s)) { etape = 0; return repond("D’accord, on arrête là. Que voulez-vous savoir ?"); }
-    if (t === CH.projet) { etape = 1; demande = {}; return repond("Très bien. Quel est votre métier ?", null, ["Commerce", "Salon ou beauté", "Bâtiment", "Restaurant", "Services"]); }
-    if (etape === 1) { demande.metier = t; etape = 2; return repond("De quoi avez-vous besoin ?", null, ["Un site internet", "Une boutique en ligne", "Mes réseaux sociaux", "Répondre à mes clients", "Je ne sais pas encore"]); }
-    if (etape === 2) { demande.besoin = t; etape = 3; return repond("Dans quelle ville êtes-vous ?", null, ["Abidjan", "Casablanca"]); }
+    if (etape === 1) { demande.metier = t; etape = 2; return repond("De quoi avez-vous besoin : un site, une boutique, vos réseaux sociaux ?"); }
+    if (etape === 2) { demande.besoin = t; etape = 3; return repond("Dans quelle ville êtes-vous ?"); }
     if (etape === 3) {
       etape = 0; var texte = "Bonjour KWK-COM, je souhaite parler de mon projet.\nMétier : " + demande.metier + "\nBesoin : " + demande.besoin + "\nVille : " + t;
-      return repond("Merci. Votre message est prêt : ouvrez-le dans WhatsApp, relisez-le, puis envoyez-le. L’équipe vous répond sous un jour ouvré.", ["Ouvrir mon message", lienWa(texte)], [CH.offres, CH.ex]);
+      return repond("Merci. Votre message est prêt : ouvrez-le dans WhatsApp, relisez-le, puis envoyez-le. L’équipe vous répond sous un jour ouvré.", ["Ouvrir mon message", lienWa(texte)]);
     }
-    if (t === CH.eq || /parler a|humain|quelqu'un|conseiller|rappel|appeler|contact/.test(s)) return repond("Bien sûr. Écrivez à l’équipe sur WhatsApp, elle vous répond sous un jour ouvré.", ["Écrire sur WhatsApp", lienWa(derniere ? "Bonjour KWK-COM, j’ai une question : " + derniere : DEF)], [CH.projet, CH.offres]);
+    if (/parler a|humain|quelqu'un|conseiller|rappel|appeler|contact/.test(s)) return repond("Bien sûr. Écrivez à l’équipe sur WhatsApp, elle vous répond sous un jour ouvré.", ["Écrire sur WhatsApp", question()]);
+    if (/(demarr|lanc|commenc|j'ai|parler).{0,24}\bprojet/.test(s)) { etape = 1; demande = {}; return repond("Très bien. Quel est votre métier ?"); }
     for (var i = 0; i < REGLES.length; i++) if (REGLES[i][0].test(s)) {
-      if ([CH.offres, CH.choisir, CH.ex].indexOf(t) < 0 && !/^(merci|bonjour|bonsoir|salut)/.test(s)) { derniere = t; majWa(); }
+      if (!/^(merci|bonjour|bonsoir|salut)/.test(s)) { derniere = t; majWa(); }
       var r = REGLES[i][1](); return repond(r[0], r[1]);
     }
     derniere = t; majWa();
-    repond("Je préfère que l’équipe vous réponde elle-même. Votre question est déjà écrite dans le message WhatsApp.", ["Envoyer ma question", question()], [CH.projet, CH.offres]);
+    repond("Je préfère que l’équipe vous réponde elle-même. Votre question est déjà écrite dans le message WhatsApp.", ["Envoyer ma question", question()]);
   }
 
   /* ── ouvrir, fermer ── */
-  function assis() { perchoir = null; vole(p.offsetLeft + 22, p.offsetTop - T() * PIEDS + 1, { sens: 1 }); }
+  function assis(enVol) { /* au bord de la feuille : à droite pour accueillir, à gauche pendant la discussion ; en l’air quand elle cherche */
+    var c = p.classList.contains("cause"), h = c ? parseFloat(getComputedStyle(mur).minHeight) : mur.offsetHeight, t = T();
+    perchoir = null; vole(p.offsetLeft + (c ? 58 : p.offsetWidth - 92) - t / 2, p.offsetTop + h - t * PIEDS + 1 - (enVol ? 9 : 0), { sens: c ? 1 : -1, air: enVol, duree: Math.abs(x - p.offsetLeft - 30) < 30 && c ? 420 : 1100 });
+  }
   function ouvre() {
-    cache(); clearTimeout(tB); clearTimeout(tSuite); var debut = !fil.childNodes.length; p.hidden = false; g.classList.add("ouvert"); perso.setAttribute("aria-expanded", "true"); perso.setAttribute("aria-label", "Fermer l’assistant KWK-COM"); assis();
-    if (debut && IA && memo().length) { memo().forEach(function (l) { if (l[0]) ligne(l[1], 1); else montre(l[1], l[2], [CH.eq]); }); bas(); }
-    else if (debut) { ligne("Bonjour ! Je suis l’assistant " + (IA ? "IA " : "") + "de KWK-COM. Je peux faire quelque chose pour vous ?"); boutons([CH.projet, CH.offres, CH.choisir, CH.ex, CH.eq]); }
+    cache(); clearTimeout(tB); clearTimeout(tSuite); var debut = !fil.childNodes.length; p.hidden = false; g.classList.add("ouvert"); perso.setAttribute("aria-expanded", "true"); perso.tabIndex = -1;
+    if (debut && IA && memo().length) { cause(); memo().forEach(function (l) { (l[0] ? ligne(l[1], 1) : montre(l[1], l[2])).classList.add("deja"); }); }
+    assis(); bas();
     if (L() > 900) champ.focus({ preventScroll: true }); else q(".g-ferme").focus({ preventScroll: true });
   }
-  function ferme(sansFocus) { p.hidden = true; g.classList.remove("ouvert"); perso.setAttribute("aria-expanded", "false"); perso.setAttribute("aria-label", "Ouvrir l’assistant KWK-COM"); survol = false; maison(prochain); if (sansFocus !== true) perso.focus({ preventScroll: true }); }
+  function ferme(sansFocus) { p.hidden = true; g.classList.remove("ouvert"); perso.setAttribute("aria-expanded", "false"); perso.tabIndex = 0; survol = false; maison(prochain); if (sansFocus !== true) perso.focus({ preventScroll: true }); }
   perso.onclick = function () { if (p.hidden) ouvre(); else ferme(); };
   dit.onclick = ouvre; q(".g-ferme").onclick = ferme;
   d.addEventListener("keydown", function (e) { if (e.key !== "Escape") return; if (!p.hidden) ferme(); else if (!bulle.hidden) cache(); });
-  form.onsubmit = function (e) { e.preventDefault(); var t = champ.value.trim(); if (!t || attente) return; champ.value = ""; recoit(t); };
-  var libelle = function () { pause.setAttribute("aria-pressed", fixe); pause.textContent = fixe ? "Se promener" : "Rester en place"; };
+  form.onsubmit = function (e) { e.preventDefault(); var t = champ.value.trim(); if (!t || attente) return; champ.value = ""; taille(); recoit(t); };
+  function taille() { champ.style.height = ""; if (champ.value) champ.style.height = Math.min(128, champ.scrollHeight) + "px"; form.classList.toggle("pret", !!champ.value.trim()); }
+  champ.addEventListener("input", taille);
+  champ.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
+  /* clavier du téléphone : la fenêtre reste au-dessus */
+  if (w.visualViewport) visualViewport.addEventListener("resize", function () {
+    var v = visualViewport, k = v.scale > 1.01 ? 0 : Math.max(0, H() - v.height - v.offsetTop); p.style.setProperty("--k", (k > 80 ? k : 0) + "px"); if (!p.hidden) { assis(attente); bas(); }
+  });
+  var libelle = function () { pause.setAttribute("aria-pressed", fixe); };
   if (calme) pause.hidden = true;
   pause.onclick = function () { fixe = !fixe; garde("g-fixe", fixe ? "1" : "0"); libelle(); clearTimeout(tSuite); };
   addEventListener("hashchange", function () { cache(); if (p.hidden && perchoir) maison(prochain); });
@@ -267,7 +284,7 @@
   libelle(); majWa();
   var im = new Image();
   im.onload = function () {
-    setTimeout(function () { y = H() * .42; dessine(x, y, 0, 0); g.classList.add("la"); maison(function () { parle(700); prochain(16000); }); }, 1100);
+    setTimeout(function () { y = H() * .42; dessine(x, y, 0, 0); g.classList.add("la"); if (!p.hidden) return assis(attente); maison(function () { parle(700); prochain(16000); }); }, 1100);
   };
   im.src = "img/abeille.webp";
 })();
