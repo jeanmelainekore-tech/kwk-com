@@ -17,24 +17,23 @@
   /* ── l’abeille ── */
   var g = el("div", "guide");
   g.innerHTML = '<div class="g-bulle" hidden><button type="button" class="g-dit"></button><button type="button" class="g-non" aria-label="Fermer le message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
-    '<button type="button" class="g-perso" aria-haspopup="dialog" aria-expanded="false" aria-controls="g-panneau" aria-label="Ouvrir l’assistant KWK-COM"><i class="g-abeille" aria-hidden="true"></i></button>';
-  var p = el("section", "g-panneau"); p.id = "g-panneau"; p.hidden = true; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Assistant KWK-COM");
-  p.innerHTML = '<div class="g-mur"><div class="g-nom"><b>KWK-COM</b><small>' + (IA ? "Assistant IA" : "Assistant, réponses automatiques") + '</small></div>' +
+    '<button type="button" class="g-perso" aria-haspopup="dialog" aria-expanded="false" aria-controls="g-panneau" aria-label="Ouvrir l’assistante KWK-COM"><i class="g-abeille" aria-hidden="true"></i></button>';
+  var p = el("section", "g-panneau"); p.id = "g-panneau"; p.hidden = true; p.setAttribute("role", "dialog"); p.setAttribute("aria-label", "Assistante KWK-COM");
+  p.innerHTML = '<div class="g-mur"><div class="g-nom"><b>KWK-COM</b><small>' + (IA ? "Assistante IA" : "Assistante, réponses automatiques") + '</small></div>' +
     '<div class="g-outils"><button type="button" class="g-pause" aria-pressed="false" aria-label="Garder l’abeille en place" title="Garder l’abeille en place"><svg class="la" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><svg class="va" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></button>' +
-    '<button type="button" class="g-ferme" aria-label="Fermer l’assistant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
+    '<button type="button" class="g-ferme" aria-label="Fermer l’assistante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
     '<div class="g-accueil"><h2>Bonjour,<br>je vous écoute.</h2><p>Parlez-moi de votre activité et de ce qu’il vous faut. Je vous réponds tout de suite.</p></div></div>' +
     '<div class="g-fil" role="log" aria-live="polite" aria-label="Conversation"></div>' +
-    '<form><textarea rows="1" maxlength="300" autocomplete="off" enterkeyhint="send" aria-label="Votre message" placeholder="Écrivez-moi ici"></textarea><button type="submit" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>' +
-    '<footer><a class="g-wa" target="_blank" rel="noopener">Écrire à l’équipe sur WhatsApp</a>' + (IA ? '<a href="#confidentialite" class="g-info">Vos données</a>' : '') + '</footer>';
+    '<form><textarea rows="1" maxlength="300" autocomplete="off" enterkeyhint="send" aria-label="Votre message" placeholder="Écrivez-moi ici"></textarea><button type="submit" aria-label="Envoyer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></form>';
   d.body.appendChild(g); d.body.appendChild(p); vieux.hidden = true; vieux.style.display = "none";
   var q = function (s, r) { return (r || p).querySelector(s); };
-  var bulle = q(".g-bulle", g), dit = q(".g-dit", g), perso = q(".g-perso", g), corps = q(".g-abeille", g), fil = q(".g-fil"), mur = q(".g-mur"), form = q("form"), champ = q("textarea"), wa = q(".g-wa"), pause = q(".g-pause");
+  var bulle = q(".g-bulle", g), dit = q(".g-dit", g), perso = q(".g-perso", g), corps = q(".g-abeille", g), fil = q(".g-fil"), mur = q(".g-mur"), form = q("form"), champ = q("textarea"), pause = q(".g-pause");
 
   /* ── le vol : l’abeille vole, se pose sur un bord de la page, repart ── */
   var x = -90, y = 160, sens = 1, etat = "pose", fixe = calme || garde("g-fixe") === "1", survol = false, saisie = false;
   var but = null, perchoir = null, image = 0, anim = 0, tSuite, tScroll, souris = [-999, -999], tours = 0;
   var PIEDS = .845; /* hauteur des pattes dans l’image au repos */
-  var T = function () { return perso.offsetWidth || 58; };
+  var T = function () { return perso.offsetWidth || 48; };
   var L = function () { return d.documentElement.clientWidth; }, H = function () { return w.innerHeight; };
   function dessine(px, py, angle, n) {
     g.style.transform = "translate3d(" + px.toFixed(1) + "px," + py.toFixed(1) + "px,0)";
@@ -157,7 +156,7 @@
   /* ── réponses ── */
   var REGLES = [
     [/^(?!.*(whatsapp|assist|repond|chatbot|(tu|vous) (es|etes)|(es|etes)[- ](tu|vous))).*(utilis|images?|photos?|videos?|creez|faites|travaill).*(\bia\b|intelligence artificielle)/, function () { return ["Oui, mais seulement à votre demande et avec votre accord. Sinon, nos professionnels travaillent avec vos vraies photos et vos vraies vidéos, sans les modifier.", ["Lire notre charte", "#charte"]]; }],
-    [/(es|etes)([- ](tu|vous))? (une? )?(vraie? )?(ia|robot|humain|intelligence)|qui (es|etes)|ton nom|intelligence artificielle \?/, function () { return ["Je suis l’assistant du site. Mes réponses sont préparées par l’agence, et une personne de l’équipe prend la suite sur WhatsApp."]; }],
+    [/(es|etes)([- ](tu|vous))? (une? )?(vraie? )?(ia|robot|humain|intelligence)|qui (es|etes)|ton nom|intelligence artificielle \?/, function () { return ["Je suis l’assistante du site. Mes réponses sont préparées par l’agence, et une personne de l’équipe prend la suite sur WhatsApp."]; }],
     [/quelle offre|quel forfait|choisir|hesit|conseil|difference/, function () { return ["Tout est à créer ? Commencez par le forfait Lancement. Vous avez déjà un site et des pages ? Le forfait Présence les fait vivre chaque mois. Le forfait Croissance ajoute la publicité, l’assistance IA et les appels de relance. Avec le forfait Élite, nous venons aussi filmer chez vous chaque mois et nous cherchons de nouveaux clients pour vous.", ["Comparer les forfaits", "#forfaits"]]; }],
     [/\belite\b|prospect|tout (vous )?confier/, function () { return ["Le forfait Élite reprend tout le forfait Croissance. En plus, nous venons filmer chez vous chaque mois, nous cherchons de nouveaux clients et nous prenons les rendez-vous pour vous. Son prix dépend de votre activité, il se fait donc sur devis.", ["Voir les forfaits", "#forfaits"]]; }],
     [/gratuit|diagnostic|demonstration|echantillon|sans engagement|avant (et|ou|\/) ?apres/, function () { return ["Le diagnostic et la démonstration sont gratuits, sans engagement. Nous regardons votre site, votre boutique ou vos pages, puis nous vous montrons un échantillon, avant et après. Vous décidez ensuite.", ["Demander ma démonstration", lienWa("Bonjour KWK-COM, je voudrais une démonstration gratuite.\nVoici mon site ou mes pages : ")]]; }],
@@ -185,8 +184,6 @@
   var etape = 0, demande = {}, derniere = "";
   var DEF = "Bonjour KWK-COM, je souhaite un renseignement.";
   var question = function () { return lienWa(derniere ? "Bonjour KWK-COM, j’ai une question : " + derniere : DEF); };
-  if (IA) q(".g-info").onclick = function () { if (L() < 900) ferme(true); };
-  function majWa() { if (wa) wa.href = question(); }
   /* la réponse : des paragraphes, des listes, les forfaits et les prix en gras */
   function riche(m, t) {
     var ul = null, n = 0;
@@ -198,7 +195,7 @@
     });
   }
   function ligne(t, moi) { var m = el(moi ? "p" : "div", moi ? "moi" : "g-rep", moi ? t : ""); if (!moi) riche(m, t); fil.appendChild(m); return m; }
-  function bas(m) { fil.scrollTop = m && fil.scrollHeight - m.offsetTop > fil.clientHeight ? m.offsetTop - 24 : fil.scrollHeight; }
+  function bas(m) { fil.scrollTop = m && fil.scrollHeight - m.offsetTop > fil.clientHeight + (fil.lastChild.className === "g-lien fort" ? 60 : 0) ? m.offsetTop - 15 : fil.scrollHeight; }
   function cause() { p.classList.add("cause"); g.classList.add("cause"); }
   function points() { var m = el("p", "attend", "Un instant…"); m.setAttribute("aria-hidden", "true"); fil.appendChild(m); bas(); cause(); assis(true); return m; }
   function montre(t, lien) {
@@ -222,12 +219,13 @@
   }
   function memo(l) { var h = []; try { h = JSON.parse(garde("g-fil") || "[]"); } catch (x) {} if (!l) return h; h.push(l); garde("g-fil", JSON.stringify(h.slice(-40))); }
   function demandeIA(t) {
-    if (attente) return; attente = true; derniere = t; majWa(); ligne(t, 1); memo([1, t]); var m = points(), arret = new AbortController(), lent = setTimeout(function () { arret.abort(); }, 40000);
+    if (attente) return; attente = true; derniere = t; ligne(t, 1); memo([1, t]); var m = points(), arret = new AbortController(), lent = setTimeout(function () { arret.abort(); }, 40000);
     fetch(IA + "/question", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: numero(), texte: t }), signal: arret.signal })
       .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
       .then(function (r) {
         m.remove(); var lien = r.passer_a_whatsapp ? ["Continuer sur WhatsApp", lienWa(r.message_whatsapp || "Bonjour KWK-COM, j’ai une question : " + t)] : PAGES[r.page] || null;
-        memo([0, r.message, lien]); montre(r.message, lien);
+        var dite = r.message.replace(/(suis )(l[’']|un )assistant(?![a-zé])/gi, function (x, a, b) { return a + (b === "un " ? "une " : b) + "assistante"; }); /* elle parle d’elle au féminin */
+        memo([0, dite, lien]); montre(dite, lien);
       })
       .catch(function () { m.remove(); panne = true; prepare(t); })
       .then(function () { clearTimeout(lent); attente = false; });
@@ -245,17 +243,17 @@
     if (/parler a|humain|quelqu'un|conseiller|rappel|appeler|contact/.test(s)) return repond("Bien sûr. Écrivez à l’équipe sur WhatsApp, elle vous répond sous un jour ouvré.", ["Écrire sur WhatsApp", question()]);
     if (/(demarr|lanc|commenc|j'ai|parler).{0,24}\bprojet/.test(s)) { etape = 1; demande = {}; return repond("Très bien. Quel est votre métier ?"); }
     for (var i = 0; i < REGLES.length; i++) if (REGLES[i][0].test(s)) {
-      if (!/^(merci|bonjour|bonsoir|salut)/.test(s)) { derniere = t; majWa(); }
+      if (!/^(merci|bonjour|bonsoir|salut)/.test(s)) { derniere = t; }
       var r = REGLES[i][1](); return repond(r[0], r[1]);
     }
-    derniere = t; majWa();
+    derniere = t;
     repond("Je préfère que l’équipe vous réponde elle-même. Votre question est déjà écrite dans le message WhatsApp.", ["Envoyer ma question", question()]);
   }
 
   /* ── ouvrir, fermer ── */
   function assis(enVol) { /* au bord de la feuille : à droite pour accueillir, à gauche pendant la discussion ; en l’air quand elle cherche */
     var c = p.classList.contains("cause"), h = c ? parseFloat(getComputedStyle(mur).minHeight) : mur.offsetHeight, t = T();
-    perchoir = null; vole(p.offsetLeft + (c ? 58 : p.offsetWidth - 92) - t / 2, p.offsetTop + h - t * PIEDS + 1 - (enVol ? 9 : 0), { sens: c ? 1 : -1, air: enVol, duree: Math.abs(x - p.offsetLeft - 30) < 30 && c ? 420 : 1100 });
+    perchoir = null; vole(p.offsetLeft + (c ? 40 : p.offsetWidth - 54) - t / 2, p.offsetTop + h - t * PIEDS + 1 - (enVol ? 9 : 0), { sens: c ? 1 : -1, air: enVol, duree: Math.abs(x - p.offsetLeft - 16) < 30 && c ? 420 : 1100 });
   }
   function ouvre() {
     cache(); clearTimeout(tB); clearTimeout(tSuite); var debut = !fil.childNodes.length; p.hidden = false; g.classList.add("ouvert"); perso.setAttribute("aria-expanded", "true"); perso.tabIndex = -1;
@@ -281,7 +279,7 @@
   addEventListener("hashchange", function () { cache(); if (p.hidden && perchoir) maison(prochain); });
 
   /* ── arrivée ── */
-  libelle(); majWa();
+  libelle();
   var im = new Image();
   im.onload = function () {
     setTimeout(function () { y = H() * .42; dessine(x, y, 0, 0); g.classList.add("la"); if (!p.hidden) return assis(attente); maison(function () { parle(700); prochain(16000); }); }, 1100);
