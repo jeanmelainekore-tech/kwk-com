@@ -307,3 +307,9 @@ blockquote{margin:32px 0 0;padding:0}
 .ph1 .lieux{margin-top:34px;font:400 clamp(20px,1.700vw,25px)/1.3 var(--h);letter-spacing:-.014em;color:var(--clair)}.ph1 .lieux b{transition:color 1.8s ease-in-out}.ph1.jour .lieux b{color:inherit}
 @media(min-width:1061px) and (max-width:1220px){.tete nav{gap:17px}.tete nav a{font-size:17px}.tete .bt{padding-inline:19px;font-size:17px}.dev button{padding:0 8px}}
 @media(min-width:821px){#presence .tt{grid-template-columns:minmax(0,8fr) minmax(0,3.300fr);column-gap:5%}}
+/* accueil : démonstration gratuite, texte d’ouverture */
+#avant-apres .tt{margin-bottom:0}#avant-apres .bts{margin-top:26px}
+.ph1 .lead b{font-weight:600}@media(min-width:1201px){.ph1 .lead{max-width:43ch}}
+/* bandes en blanc cassé, un ton plus clair que le crème voisin */
+.creme.casse:not(#demos){background:#FCFAF5;border-block:1px solid rgba(11,16,32,.1)}
+#au-naturel .lead{color:#2A3246}#au-naturel .lead+.lead{margin-top:18px}#au-naturel .lead b{font-weight:600;color:#0B1020}

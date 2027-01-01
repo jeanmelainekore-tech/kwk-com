@@ -147,30 +147,34 @@
       var a = c, n = 0; while (a && a !== r && a.textContent.indexOf(libelle) < 0) { a = a.parentElement; n++; }
       if (a && a !== r && a.textContent.length < court) { court = a.textContent.length; mieux = c; }
     });
-    return mieux ? mieux.textContent.replace(/\s+/g, " ").trim() : "";
+    return mieux ? mieux.textContent.trim().replace(/\s+/g, "\u00a0") : "";
   }
   var des = function (z, l, avant) { var v = prix(z, l); return v ? avant + v + " hors taxes" : ""; };
 
   /* ── réponses ── */
-  var CH = { projet: "Démarrer mon projet", offres: "Voir les prix", choisir: "Quelle offre choisir ?", ex: "Voir vos réalisations", eq: "Parler à quelqu’un" };
+  var CH = { projet: "Démarrer mon projet", offres: "Voir les prix", choisir: "Quel forfait choisir ?", ex: "Voir vos réalisations", eq: "Parler à quelqu’un" };
   var SUITE = [CH.projet, CH.offres, CH.eq];
   var REGLES = [
+    [/^(?!.*(whatsapp|assist|repond|chatbot|(tu|vous) (es|etes)|(es|etes)[- ](tu|vous))).*(utilis|images?|photos?|videos?|creez|faites|travaill).*(\bia\b|intelligence artificielle)/, function () { return ["Oui, mais seulement à votre demande et avec votre accord. Sinon, nos professionnels travaillent avec vos vraies photos et vos vraies vidéos, sans les modifier.", ["Lire notre charte", "#charte"]]; }],
     [/(es|etes)([- ](tu|vous))? (une? )?(vraie? )?(ia|robot|humain|intelligence)|qui (es|etes)|ton nom|intelligence artificielle \?/, function () { return ["Je suis l’assistant du site. Mes réponses sont préparées par l’agence, et une personne de l’équipe prend la suite sur WhatsApp."]; }],
-    [/quelle offre|choisir|hesit|conseil|difference/, function () { return ["Tout est à créer ? Commencez par le Lancement. Vous avez déjà un site et des pages ? Présence les fait vivre chaque mois. Croissance ajoute la publicité, l’assistance IA et les appels de relance.", ["Comparer les offres", "#forfaits"]]; }],
+    [/quelle offre|quel forfait|choisir|hesit|conseil|difference/, function () { return ["Tout est à créer ? Commencez par le forfait Lancement. Vous avez déjà un site et des pages ? Le forfait Présence les fait vivre chaque mois. Le forfait Croissance ajoute la publicité, l’assistance IA et les appels de relance. Avec le forfait Élite, nous venons aussi filmer chez vous chaque mois et nous cherchons de nouveaux clients pour vous.", ["Comparer les forfaits", "#forfaits"]]; }],
+    [/\belite\b|prospect|tout (vous )?confier/, function () { return ["Le forfait Élite reprend tout le forfait Croissance. En plus, nous venons filmer chez vous chaque mois, nous cherchons de nouveaux clients et nous prenons les rendez-vous pour vous. Son prix dépend de votre activité, il se fait donc sur devis.", ["Voir les forfaits", "#forfaits"]]; }],
+    [/gratuit|diagnostic|demonstration|echantillon|sans engagement|avant (et|ou|\/) ?apres/, function () { return ["Le diagnostic et la démonstration sont gratuits, sans engagement. Nous regardons votre site, votre boutique ou vos pages, puis nous vous montrons un échantillon, avant et après. Vous décidez ensuite.", ["Demander ma démonstration", lienWa("Bonjour KWK-COM, je voudrais une démonstration gratuite.\nVoici mon site ou mes pages : ")]]; }],
     [/horaire|ouvert|ferme|quelle heure/, function () { return ["Nous sommes joignables du lundi au vendredi, de 8 h à 19 h. Vous pouvez laisser un message à toute heure."]; }],
-    [/delai|combien de temps|quand|rapid|urgent/, function () { return ["Le Lancement est prêt 3 à 4 semaines après réception de vos éléments. Pour le reste, le devis précise le délai."]; }],
+    [/delai|combien de temps|quand|rapid|urgent/, function () { return ["Le forfait Lancement est prêt 3 à 4 semaines après réception de vos éléments. Pour le reste, le devis précise le délai."]; }],
     [/refaire|refonte|ancien site|deja un site|moderniser/, function () { return ["Oui, nous refaisons votre site : nouveau design, lisible sur téléphone, avec vos textes et photos utiles repris." + des("#composer", "Refonte de votre site", " À partir de ") + ".", ["Voir la refonte", "#refonte"]]; }],
     [/boutique|vendre|e-?commerce|produits|panier/, function () { return ["Nous ajoutons une boutique à votre site, jusqu’à 25 produits. Vos clients commandent en ligne et paient à la livraison." + des("#composer", "Boutique ajoutée à votre site", " À partir de ") + ".", ["Voir la boutique", "#refonte"]]; }],
     [/whatsapp|chatbot|assistance ia|\bia\b|automatis|repondre a mes clients/, function () { return ["Trois niveaux possibles : WhatsApp Business simple, WhatsApp automatisé avec un menu, ou l’assistance IA qui comprend la question du client. Vous pouvez les essayer ici.", ["Essayer les démonstrations", "#essai"]]; }],
     [/reseau|facebook|instagram|tiktok|linkedin|youtube|publication|community/, function () { return ["Nous créons vos pages, puis nous publions pour vous : de 12 à 30 publications par mois. Vous validez le calendrier." + des("#forfaits", "12 publications par mois", " La gestion commence à ") + " par mois.", ["Voir ce service", "#communication"]]; }],
     [/video|montage|tournage|film|publicit|\bpub\b|sponsor|ads/, function () { return ["Nous réalisons des vidéos courtes et des vidéos publicitaires, et nous gérons vos campagnes sur Facebook, Instagram et Google. Le budget publicitaire se paie à part.", ["Voir ce service", "#communication"]]; }],
-    [/logo|identite|charte|couleur|carte de visite/, function () { return ["Nous créons votre logo, vos couleurs, vos polices et vos modèles. C’est compris dans le Lancement." + des("#composer", "Logo et identité visuelle", " Seul, à partir de ") + ".", ["Voir le Lancement", "#lancement-detail"]]; }],
+    [/logo|identite|charte|couleur|carte de visite/, function () { return ["Nous créons votre logo, vos couleurs, vos polices et vos modèles. C’est compris dans le forfait Lancement." + des("#composer", "Logo et identité visuelle", " Seul, à partir de ") + ".", ["Voir le forfait Lancement", "#lancement-detail"]]; }],
     [/blog|google|referencement|seo|maps/, function () { return ["Un blog répond aux questions que vos clients posent à Google, et la fiche Google vous fait apparaître sur Maps.", ["Voir ce service", "#blogs"]]; }],
+    [/\bphotos?\b|(mes|nos|vos|des) images|naturel|retouch|logiciel/, function () { return ["Pour votre site, nous travaillons avec vos vraies photos, vos images et vos vidéos, sans les modifier et sans rien ajouter. L’intelligence artificielle, c’est seulement à votre demande et avec votre accord. Vous n’avez pas de photos ? Nous pouvons venir les faire sur place, en option.", ["Voir les sites", "#sites"]]; }],
     [/appartien|proprietaire|a qui (est|sont)/, function () { return ["Tout est à vous : le site, les comptes et le nom de domaine sont à votre nom."]; }],
     [/site|web|page internet/, function () { return ["Un site de 5 pages, pensé d’abord pour le téléphone, qui amène vos clients à vous écrire." + des("#composer", "Site neuf", " À partir de ") + ".", ["Voir les sites", "#sites"]]; }],
     [/prix|tarif|combien|cout|cher|budget|offre|forfait|devis/, function () {
       var a = prix("#forfaits", "Audit de votre présence"), b = prix("#forfaits", "12 publications par mois"), c = prix("#forfaits", "20 publications par mois");
-      return [(a && b && c ? "Lancement : à partir de " + a + ", une seule fois. Présence : à partir de " + b + " par mois. Croissance : à partir de " + c + " par mois. Prix hors taxes. " : "") + "Vous recevez un devis clair sous 2 jours ouvrés.", ["Voir les offres", "#forfaits"]];
+      return [(a && b && c ? "Forfait Lancement : à partir de " + a + ", une seule fois.\nForfait Présence : à partir de " + b + " par mois.\nForfait Croissance : à partir de " + c + " par mois.\nForfait Élite : sur devis, selon votre activité.\nPrix hors taxes. " : "") + "Vous recevez un devis clair sous 2 jours ouvrés.", ["Voir les forfaits", "#forfaits"]];
     }],
     [/realisation|exemple|reference|deja fait|portfolio|cfcda|kanon/, function () { return ["Nous avons réalisé le site du CFCDA, un centre de formation à Casablanca, et la maquette de la boutique de bijoux Dame Kanon à Abidjan.", ["Voir les réalisations", "#realisations"]]; }],
     [/\bou (etes|se trouve|est)|(etes|situes?|trouvez?|bases?) ou\b|quelle ville|adresse|bureau|maroc|casablanca|abidjan|cote d'ivoire|numero|telephone/, function () { return ["Nous travaillons en Côte d’Ivoire et au Maroc. Côte d’Ivoire, par WhatsApp : +225 07 10 38 70 33. Maroc, par téléphone : +212 6 33 18 58 87. Notre bureau est au Maârif, à Casablanca.", ["Voir le contact", "#contact"]]; }],
@@ -182,7 +186,11 @@
   var question = function () { return lienWa(derniere ? "Bonjour KWK-COM, j’ai une question : " + derniere : DEF); };
   if (IA) q(".g-info").onclick = function () { if (L() < 900) ferme(true); };
   function majWa() { if (wa) wa.href = question(); }
-  function ligne(t, moi) { var m = el("p", moi ? "moi" : "", t); fil.appendChild(m); return m; }
+  function ligne(t, moi) {
+    var m = el("p", moi ? "moi" : "", moi ? t : "");
+    if (!moi) t.split(/(forfait (?:Lancement|Présence|Croissance|Élite))/i).forEach(function (x, i) { if (x) m.appendChild(i % 2 ? el("b", "", x) : d.createTextNode(x)); }); /* noms des forfaits en gras */
+    fil.appendChild(m); return m;
+  }
   function bas(m) { fil.scrollTop = m && m.offsetHeight > fil.clientHeight ? m.offsetTop : fil.scrollHeight; }
   function boutons(l) { choix.textContent = ""; l.forEach(function (t) { var b = el("button", "", t); b.type = "button"; b.onclick = function () { recoit(t); }; choix.appendChild(b); }); }
   function points() { var m = el("p", "attend"); m.innerHTML = "<i></i><i></i><i></i>"; m.setAttribute("aria-hidden", "true"); fil.appendChild(m); choix.textContent = ""; bas(); return m; }

@@ -36,17 +36,18 @@
     };
     var oeil = new IntersectionObserver(function (l) { l.forEach(function (e) { e.target.dataset.ok = e.isIntersecting ? "1" : ""; joue(e.target); }); }, { rootMargin: "80px" });
     films.forEach(function (v) { v.muted = true; v.addEventListener("playing", function () { v.classList.add("vu"); }); oeil.observe(v); });
-    /* ouverture : trois images en fondu, 6 secondes chacune ; la suivante est chargée à l’avance */
+    /* ouverture : quatre vues en fondu, 6 secondes chacune (12 pour l’affiche des sacs) ; la suivante est chargée à l’avance */
     var ouv = $("alt") && $("alt").parentNode, vues5 = ouv ? tous("#alt .alt:not(.base)") : [], rang = -1;
-    var charge = function (n) { var im = vues5[n] && vues5[n].firstElementChild; if (im && !im.src) im.src = im.dataset.src; return im; };
+    var charge = function (n) { var ims = vues5[n] ? [].slice.call(vues5[n].querySelectorAll("img")) : []; ims.forEach(function (im) { if (!im.src) im.src = im.dataset.src; }); return ims; };
     if (ouv) {
       charge(0);
       setInterval(function () {
-        var r = ouv.getBoundingClientRect(), n = rang + 1 < vues5.length ? rang + 1 : -1, im = charge(n), avant = vues5[rang];
-        if (arret || document.hidden || !r.height || r.bottom < 200 || (im && !(im.complete && im.naturalWidth))) return;
+        var r = ouv.getBoundingClientRect(), n = rang + 1 < vues5.length ? rang + 1 : -1, ims = charge(n), avant = vues5[rang];
+        if (arret || document.hidden || !r.height || r.bottom < 200 || !ims.every(function (im) { return im.complete && im.naturalWidth; })) return;
+        if (avant && +avant.dataset.reste > 0) { avant.dataset.reste--; return; }
         rang = n; charge(n + 1);
         if (n < 0) avant.classList.remove("on");
-        else { vues5[n].classList.add("on"); if (avant) setTimeout(function () { avant.classList.remove("on"); }, 1900); }
+        else { vues5[n].dataset.reste = vues5[n].dataset.tient || 0; vues5[n].classList.add("on"); if (avant) setTimeout(function () { avant.classList.remove("on"); }, 1900); }
         ouv.classList.toggle("jour", (vues5[n] || document.querySelector("#alt .base")).classList.contains("jour"));
       }, 6000);
     }
@@ -232,7 +233,7 @@
       $("q-sc").textContent = s; $("q-sc").parentNode.hidden = !fini; $("q-ja").style.width = (fini ? s : n / Z.length * 100) + "%";
       $("q-ti").textContent = !fini ? "Vos priorités apparaîtront ici" : !m.length ? "Vos bases sont solides" : s >= 60 ? "De bonnes bases, quelques fuites" : "Des clients vous échappent";
       $("q-pr").innerHTML = m.slice(0, 3).map(function (i) { return "<li>" + Z[i][2] + "</li>"; }).join("");
-      $("q-fo").innerHTML = !fini ? "" : m.length ? "Point de départ conseillé : le <strong class=\"ff\">forfait " + f.nom + "</strong>, à partir de " + montant(f.prix) + (f.unique ? " HT, une seule fois." : " HT par mois.") : "Un audit complet vous dira où chercher la suite.";
+      $("q-fo").innerHTML = !fini ? "" : m.length ? "Point de départ conseillé : le <strong class=\"ff\">forfait " + f.nom + "</strong>, à partir de " + montant(f.prix) + (f.unique ? " HT, une seule fois." : " HT par mois.") : "Demandez une démonstration gratuite : nous vous montrons ce qui peut encore progresser.";
       $("q-wa").hidden = !fini;
       $("q-wa").href = lien("Bonjour KWK-COM, je voudrais mon diagnostic gratuit.\nMon score : " + s + "/100" + (m.length ? "\nMes priorités : " + m.slice(0, 3).map(function (i) { return Z[i][2]; }).join(", ") : "") + "\nMon entreprise et mes pages : ");
     };
@@ -241,7 +242,7 @@
   }
 
   /* avant / après */
-  if ($("curseur")) $("curseur").oninput = function () { $("compare").style.setProperty("--x", this.value + "%"); };
+  tous(".compare input").forEach(function (i) { i.oninput = function () { i.parentNode.style.setProperty("--x", i.value + "%"); }; });
 
   /* FCFA, dirham ou euro */
   function devise(d) {
